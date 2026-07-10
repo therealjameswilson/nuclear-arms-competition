@@ -11,10 +11,21 @@ FRUS is authoritative for the documentary record it publishes, but it is selecti
 ## Supporting official layers
 
 - Agreement cards link to official treaty texts or official treaty records from the Department of State, Congress, GovInfo, presidential libraries, or FRUS.
-- Presidential cards link to the Public Papers of the Presidents, presidential libraries, or other official U.S. government publications.
+- Presidential cards link to the Public Papers of the Presidents or presidential-library records and provide exactly one reference for each term served from Truman through George H. W. Bush.
 - State FOIA cards link directly to released PDFs in the Department of State FOIA Reading Room and retain the displayed case and document identifiers.
 - Quantitative panels use official U.S. government data. The stockpile series comes from the National Nuclear Security Administration; the nuclear-test total comes from the Department of Energy's official test chronology.
 - The NARA discovery panel requests current Catalog metadata through a server-side gateway and keeps those results outside the curated record set.
+
+## Presidential term reference policy
+
+The presidential layer is a term-by-term route through the public record, not a claim that one speech can summarize an administration. It contains 14 references: two each for Truman, Eisenhower, Johnson, Nixon, and Reagan, and one each for Kennedy, Ford, Carter, and George H. W. Bush.
+
+- A term inherited after a presidential death or resignation is counted separately from an elected term.
+- Kennedy's term and Nixon's second term are retained as shortened terms; Ford's inherited term is separately represented.
+- Each selected reference must address nuclear use, competition, testing, production, deterrence, strategic negotiation, defense, or reduction.
+- The linked presidential text is an official U.S. government publication or presidential-library record.
+- The competition ledger carries the same 14 references so every term is represented in both the chronology and the public-record section.
+- Other presidential statements remain discoverable through the FRUS, agreement, and archival layers where relevant, but the presidential card set stays at one reference per term.
 
 ## State Department FOIA release policy
 

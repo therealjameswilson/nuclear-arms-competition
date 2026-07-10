@@ -41,6 +41,7 @@
 
   const recordById = new Map(records.map((record) => [record.id, record]));
   const milestoneById = new Map(asArray(data.milestones).map((milestone) => [milestone.id, milestone]));
+  const statementByTermId = new Map(asArray(data.statements).map((statement) => [statement.termId, statement]));
 
   const searchState = {
     query: "",
@@ -86,7 +87,7 @@
     return normalize([
       record.title, record.shortTitle, record.summary, record.significance, record.sourceType,
       record.publisher, record.series, record.citation, record.administration, record.president,
-      record.occasion, record.location, record.instrumentType, record.status, record.side,
+      record.occasion, record.location, record.termLabel, record.instrumentType, record.status, record.side,
       record.caseNumber, record.documentNumber, record.documentFrom, record.documentTo,
       record.themes, record.systems, record.actors, record.parties, record.verification,
       record.limits, eraById.get(record.eraId)?.label
@@ -153,6 +154,7 @@
   function statementCard(statement) {
     return `<article class="statement-card">
       <div class="record-kicker">${sourceBadge("Presidential statement")} <span>${escapeHtml(statement.president)}</span></div>
+      <span class="statement-term">${escapeHtml(statement.termLabel)}</span>
       <h3>${escapeHtml(statement.shortTitle || statement.title)}</h3>
       <span class="statement-date">${escapeHtml(displayDate(statement))}${statement.location ? ` · ${escapeHtml(statement.location)}` : ""}</span>
       ${statement.excerpt ? `<blockquote>${escapeHtml(statement.excerpt)}</blockquote>` : `<p>${escapeHtml(statement.summary)}</p>`}
@@ -173,6 +175,7 @@
       ["Publisher", record.publisher],
       ["Period", era?.label],
       ["Administration", record.administration || record.president],
+      ["Presidential term", record.termLabel],
       ["Parties / actors", asArray(record.parties || record.actors).join("; ")],
       ["FOIA case", record.caseNumber],
       ["FOIA document", record.documentNumber],
@@ -232,7 +235,7 @@
       [data.frusDocuments.length, "Curated FRUS documents"],
       [data.foiaDocuments.length, "State FOIA releases"],
       [data.agreements.length, "Instruments & initiatives"],
-      [data.statements.length, "Presidential statements"],
+      [data.statements.length, "Presidential term references"],
       [unique(records.flatMap((record) => asArray(record.themes))).length, "Research themes"],
       [data.stockpileSeries.length ? `${data.stockpileSeries[0].year}–${data.stockpileSeries.at(-1).year}` : "1945–1992", "Official U.S. stockpile series"]
     ];
@@ -320,7 +323,14 @@
 
     renderLedgerInspector(selected);
     const nearby = visible.filter((item) => Math.abs(item.year - ledgerState.year) <= 2).sort((a, b) => text(a.date).localeCompare(text(b.date)));
-    $("ledgerWindow").innerHTML = nearby.length ? nearby.slice(0, 6).map((item) => `<button class="window-card text-button" type="button" data-milestone-id="${escapeHtml(item.id)}"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.year)} · ${escapeHtml(item.lane)} · ${escapeHtml(item.side)}</span></button>`).join("") : '<p>No curated milestone falls within two years of this selection. The Evidence ledger may still contain records for the year.</p>';
+    $("ledgerWindow").innerHTML = nearby.length ? nearby.slice(0, 6).map((item) => {
+      const termReference = statementByTermId.get(item.presidentialTermId);
+      return `<button class="window-card text-button${termReference ? " is-term-reference" : ""}" type="button" data-milestone-id="${escapeHtml(item.id)}">
+        <strong>${escapeHtml(item.title)}</strong>
+        <span>${escapeHtml(item.year)} · ${escapeHtml(item.lane)} · ${escapeHtml(item.side)}</span>
+        ${termReference ? `<em>${escapeHtml(termReference.president)} · ${escapeHtml(termReference.termLabel.split(" · ")[0])} reference</em>` : ""}
+      </button>`;
+    }).join("") : '<p>No curated milestone falls within two years of this selection. The Evidence ledger may still contain records for the year.</p>';
     $("ledgerTableBody").innerHTML = visible.slice().sort((a, b) => text(a.date).localeCompare(text(b.date))).map((item) => {
       const record = recordById.get(item.recordId);
       return `<tr><td>${escapeHtml(item.dateDisplay || item.date || item.year)}</td><td>${escapeHtml(data.lanes.find((lane) => lane.id === item.lane)?.label || item.lane)}</td><td>${escapeHtml(item.side)}</td><td>${escapeHtml(item.title)}</td><td>${record ? `<a href="${escapeHtml(record.url)}" target="_blank" rel="noopener">Open official source ↗</a>` : "—"}</td></tr>`;
@@ -465,6 +475,10 @@
       button.setAttribute("aria-pressed", String(button.dataset.presidentTab === activePresident));
     });
     const found = activePresident ? data.statements.filter((item) => item.president === activePresident) : data.statements;
+    const termCount = unique(found.map((item) => item.termId)).length;
+    $("statementSummary").textContent = activePresident
+      ? `${termCount} term reference${termCount === 1 ? "" : "s"} for ${activePresident}`
+      : `${unique(data.statements.map((item) => item.termId)).length} presidential terms · ${presidents.length} Presidents · one official reference per term`;
     $("statementGrid").innerHTML = found.map(statementCard).join("");
   }
 

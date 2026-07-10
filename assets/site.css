@@ -453,8 +453,10 @@ section,
 
 .ledger-window { padding: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; border-top: 1px solid #315269; }
 .window-card { padding: 14px; background: rgba(255,255,255,.05); border-left: 3px solid #527088; }
+.window-card.is-term-reference { border-left-color: var(--atomic); background: rgba(178, 194, 139, .09); }
 .window-card strong { display: block; color: #fff; font-size: 13px; }
 .window-card span { color: rgba(255,255,255,.55); font-size: 11px; }
+.window-card em { display: block; width: fit-content; margin-top: 7px; padding: 3px 6px; color: #dbe7c3; border: 1px solid rgba(178, 194, 139, .42); border-radius: 999px; font-size: 9px; font-style: normal; font-weight: 750; letter-spacing: .03em; text-transform: uppercase; }
 
 .accessible-table { margin: 0; padding: 14px 18px; color: rgba(255,255,255,.75); background: #0b1e2e; border-top: 1px solid #315269; }
 .accessible-table summary { color: #fff; font-weight: 700; cursor: pointer; }
@@ -578,8 +580,11 @@ th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: le
 .statement-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
 .statement-tab { padding: 7px 10px; color: var(--muted); background: var(--panel); border: 1px solid var(--line-strong); border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; }
 .statement-tab[aria-pressed="true"] { color: #fff; background: var(--navy-2); border-color: var(--navy-2); }
+.statement-summary { margin: -6px 0 14px; color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
 .statement-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
 .statement-card { min-height: 245px; padding: 21px; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow-small); }
+.statement-card .statement-term { margin: 11px 0 0; color: var(--amber-dark); font-size: 10px; font-weight: 750; letter-spacing: .035em; text-transform: uppercase; }
+.statement-card h3 { margin-top: 8px; }
 .statement-card blockquote { margin: 13px 0; padding-left: 14px; color: var(--ink); border-left: 3px solid var(--amber); font-family: Georgia, "Times New Roman", serif; font-size: 18px; line-height: 1.32; }
 .statement-card .statement-date { color: var(--muted); font-size: 11px; }
 .statement-card .card-actions { margin-top: auto; }
