@@ -62,6 +62,21 @@ for (const pathway of data?.pathways || []) {
   for (const url of pathway.volumeLinks || []) if (!String(url).startsWith("https://history.state.gov/")) fail(`${pathway.id} has a non-FRUS volume URL`);
 }
 
+const naraIds = new Set();
+for (const plan of data?.naraQueries || []) {
+  for (const field of ["id", "label", "query", "startYear", "endYear", "eraId", "focus", "caution"]) {
+    if (!plan[field]) fail(`${plan.id || "unnamed NARA plan"} is missing ${field}`);
+  }
+  if (naraIds.has(plan.id)) fail(`duplicate NARA query id ${plan.id}`);
+  naraIds.add(plan.id);
+  if (!eras.has(plan.eraId)) fail(`${plan.id} references missing era ${plan.eraId}`);
+  if (plan.startYear < 1945 || plan.endYear > 1992 || plan.startYear > plan.endYear) fail(`${plan.id} has an invalid date boundary`);
+  if (plan.recordGroup && !/^\d+$/.test(plan.recordGroup)) fail(`${plan.id} has an invalid record group`);
+  if (typeof plan.phrase !== "boolean") fail(`${plan.id} must declare phrase as a boolean`);
+  if (plan.availableOnline !== true || plan.resultStatus !== "live-query-plan") fail(`${plan.id} must remain an online, live-query plan`);
+}
+if (naraIds.size < 10) fail("the NARA discovery layer should provide at least 10 bounded query plans");
+
 const stockpile = data?.stockpileSeries || [];
 if (stockpile.length !== 31 || stockpile[0]?.year !== 1962 || stockpile.at(-1)?.year !== 1992) {
   fail("official stockpile series must contain each year from 1962 through 1992");
@@ -71,16 +86,17 @@ if (Math.max(...stockpile.map((item) => item.value)) !== 31255) fail("official s
 const html = read("records-stage.html");
 const requiredIds = [
   "overview", "system", "periods", "turning-points", "agreements", "presidents",
-  "frus", "records", "method", "competitionLedger", "recordGrid", "recordDialog"
+  "frus", "nara", "records", "method", "competitionLedger", "recordGrid", "recordDialog",
+  "naraQuery", "runNaraQuery", "naraPlan", "naraStatus", "naraResults"
 ];
 for (const id of requiredIds) {
   if (!html.includes(`id="${id}"`)) fail(`records-stage.html is missing #${id}`);
 }
-for (const asset of ["assets/site.css", "assets/app.js", "data/site-data.js"]) {
+for (const asset of ["assets/site.css", "assets/runtime-config.js", "assets/app.js", "data/site-data.js"]) {
   if (!html.includes(asset) || !fs.existsSync(new URL(asset, root))) fail(`missing referenced asset ${asset}`);
 }
 
 if (!process.exitCode) {
   console.log(`Validated ${records.length} records: ${data.frusDocuments.length} FRUS, ${data.agreements.length} agreements/initiatives, ${data.statements.length} presidential statements, ${data.officialRecords.length} official data records.`);
-  console.log(`Validated ${milestones.size} milestones, ${eras.size} periods, ${data.pathways.length} FRUS pathways, and ${stockpile.length} annual stockpile values.`);
+  console.log(`Validated ${milestones.size} milestones, ${eras.size} periods, ${data.pathways.length} FRUS pathways, ${naraIds.size} NARA query plans, and ${stockpile.length} annual stockpile values.`);
 }
