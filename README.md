@@ -13,6 +13,7 @@ The interface architecture is adapted from the [Critical Minerals Records Stage 
 - distinguishes treaties, executive agreements, political commitments, and reciprocal unilateral initiatives;
 - pairs internal diplomatic records with official public statements by U.S. Presidents;
 - visualizes the declassified official U.S. stockpile series without manufacturing a comparable Soviet series;
+- runs 17 bounded, on-demand searches against live National Archives Catalog metadata;
 - exposes source status, editorial summaries, uncertainty, and limitations in the interface.
 
 The launch dataset contains 41 FRUS documents, 14 agreements and initiatives, 13 presidential statements, and 3 official data records. It is a curated research set, not a claim of exhaustive coverage.
@@ -23,9 +24,18 @@ The launch dataset contains 41 FRUS documents, 14 agreements and initiatives, 13
 2. Official agreement texts and treaty records published by U.S. government institutions.
 3. Official presidential statements from the Public Papers or presidential libraries.
 4. Declassified or published U.S. government quantitative data.
-5. Clearly labeled editorial metadata that connects the layers above.
+5. Live, unreviewed NARA Catalog metadata used only for archival discovery.
+6. Clearly labeled editorial metadata that connects the layers above.
 
 See [METHODOLOGY.md](METHODOLOGY.md) for the full source and caveat policy.
+
+## NARA Catalog access
+
+The GitHub Pages site never contains a NARA API key. Its browser sends a selected, bounded query plan to a public server-side gateway; that gateway adds the secret key and returns minimized Catalog metadata with `Cache-Control: no-store`. Results exist only in the current page and are not written to this repository, browser storage, or a response cache.
+
+The current deployment intentionally shares the user-owned gateway already operating for the Critical Minerals Records Stage. A dedicated gateway can later isolate quota and uptime without changing the browser interface. If live access fails, every plan retains a keyword-search link to the official Catalog and the rest of the portal remains usable.
+
+NARA’s [Catalog API terms](https://www.archives.gov/research/catalog/help/api) require the key to remain private, set a default query quota, prohibit caching or storing returned content, and prescribe the attribution notice displayed in the site.
 
 ## Run locally
 
@@ -38,15 +48,19 @@ Then open `http://localhost:4173/records-stage.html`.
 
 Use `npm run check:links` for a live network check of every external official-source URL. The report is written to `link-report.json` and is excluded from version control.
 
+Use `npm run check:nara` for one bounded live gateway query. It verifies the server-side key path, normalized response shape, numeric NAIDs, and required no-store policy without writing the response to disk.
+
 ## Project structure
 
 ```text
 records-stage.html       Main public portal
 assets/site.css          Responsive visual system
 assets/app.js            Search, filters, timeline, dialogs, and URL state
+assets/runtime-config.js Public URL for the secret-bearing NARA gateway
 data/site-data.js        Curated records and editorial metadata
 scripts/validate.mjs     Structural and referential-integrity checks
 scripts/link-check.mjs   Optional official-source URL check
+scripts/nara-smoke.mjs   Optional bounded live NARA gateway check
 ```
 
 ## Rights and citation

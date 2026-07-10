@@ -13,6 +13,21 @@ FRUS is authoritative for the documentary record it publishes, but it is selecti
 - Agreement cards link to official treaty texts or official treaty records from the Department of State, Congress, GovInfo, presidential libraries, or FRUS.
 - Presidential cards link to the Public Papers of the Presidents, presidential libraries, or other official U.S. government publications.
 - Quantitative panels use official U.S. government data. The stockpile series comes from the National Nuclear Security Administration; the nuclear-test total comes from the Department of Energy's official test chronology.
+- The NARA discovery panel requests current Catalog metadata through a server-side gateway and keeps those results outside the curated record set.
+
+## NARA discovery policy
+
+The portal provides 17 structured searches that connect major themes in the FRUS spine to potentially relevant descriptions in the National Archives Catalog. These are discovery plans, not additions to the curated evidence ledger.
+
+- Searches run only after the user selects a plan and presses the search button.
+- The NARA API key remains a server-side secret and is never sent to the browser or committed to GitHub.
+- API responses use a no-store policy and are not written to the repository, browser storage, or a project cache.
+- Every returned description is labeled as an unreviewed lead. Metadata matching does not establish substantive relevance.
+- NARA date filters can match dates inherited from an ancestor series or file unit. A result is not proof that an individual document was created inside the displayed date range.
+- Result links are reconstructed from numeric National Archives Identifiers and point to the official Catalog.
+- If the API or gateway is unavailable, the static portal remains functional and offers a keyword-search fallback to the official Catalog.
+
+The interface displays NARA’s required non-endorsement notice. Current terms and technical guidance are published on the [official NARA API page](https://www.archives.gov/research/catalog/help/api).
 
 ## Editorial rules
 

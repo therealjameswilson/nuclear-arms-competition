@@ -1743,6 +1743,247 @@ window.NUCLEAR_ARMS_DATA = {
     }
   ],
 
+  naraQueries: [
+    {
+      id: "nara-atomic-control-1945-1949",
+      label: "International control of atomic energy",
+      query: "atomic energy international control",
+      phrase: false,
+      recordGroup: "59",
+      startYear: 1945,
+      endYear: 1949,
+      eraId: "atomic-monopoly",
+      focus: "Department of State records on international control, inspection, enforcement, and the failed effort to prevent national atomic arsenals.",
+      caution: "Search terms may retrieve broader intelligence and administrative files; inspect the description and archival hierarchy before treating a hit as Baruch Plan evidence.",
+      availableOnline: true,
+      resultStatus: "live-query-plan"
+    },
+    {
+      id: "nara-hydrogen-bomb-1949-1957",
+      label: "The thermonuclear decision and hydrogen bomb",
+      query: "hydrogen bomb",
+      phrase: true,
+      recordGroup: "",
+      startYear: 1949,
+      endYear: 1957,
+      eraId: "thermonuclear-race",
+      focus: "Presidential, scientific, diplomatic, and public records relating to the U.S. decision to develop thermonuclear weapons.",
+      caution: "A phrase match may include public correspondence and later retrospective material, not only policy memoranda.",
+      availableOnline: true,
+      resultStatus: "live-query-plan"
+    },
+    {
+      id: "nara-atoms-for-peace-1953-1957",
+      label: "Atoms for Peace",
+      query: "Atoms for Peace",
+      phrase: true,
+      recordGroup: "",
+      startYear: 1953,
+      endYear: 1957,
+      eraId: "thermonuclear-race",
+      focus: "Drafts, implementation records, photographs, and program files associated with Eisenhower’s Atoms for Peace initiative.",
+      caution: "Program records can illuminate peaceful-use diplomacy without directly documenting strategic weapons policy.",
+      availableOnline: true,
+      resultStatus: "live-query-plan"
+    },
+    {
+      id: "nara-test-ban-1958-1963",
+      label: "Nuclear-test-ban negotiations",
+      query: "nuclear test ban",
+      phrase: false,
+      recordGroup: "59",
+      startYear: 1958,
+      endYear: 1963,
+      eraId: "crisis-and-control",
+      focus: "State Department descriptions concerning inspection, underground-test detection, the moratorium, and the Limited Test Ban Treaty.",
+      caution: "Catalog descriptions may combine several negotiations or later filing dates; verify the underlying date and document context.",
+      availableOnline: true,
+      resultStatus: "live-query-plan"
+    },
+    {
+      id: "nara-cuban-missile-crisis-1962",
+      label: "Cuban Missile Crisis",
+      query: "Cuban Missile Crisis",
+      phrase: true,
+      recordGroup: "",
+      startYear: 1962,
+      endYear: 1964,
+      eraId: "crisis-and-control",
+      focus: "White House, diplomatic, military, photographic, and presidential-library descriptions connected to the October 1962 crisis and its immediate aftermath.",
+      caution: "The Catalog contains both contemporary records and later educational or commemorative descriptions; treat each hit according to its creation context.",
+      availableOnline: true,
+      resultStatus: "live-query-plan"
+    },
+    {
+      id: "nara-npt-1965-1972",
+      label: "Nuclear Non-Proliferation Treaty",
+      query: "Nuclear Non-Proliferation Treaty",
+      phrase: true,
+      recordGroup: "",
+      startYear: 1965,
+      endYear: 1972,
+      eraId: "parity-and-salt",
+      focus: "Negotiating, congressional, presidential, and implementation records associated with the NPT and safeguards diplomacy.",
+      caution: "Later files may use the treaty name while addressing implementation rather than the original negotiation.",
+      availableOnline: true,
+      resultStatus: "live-query-plan"
+    },
+    {
+      id: "nara-salt-abm-1968-1974",
+      label: "SALT I and the ABM Treaty",
+      query: "SALT anti-ballistic missile",
+      phrase: false,
+      recordGroup: "",
+      startYear: 1968,
+      endYear: 1974,
+      eraId: "parity-and-salt",
+      focus: "Summit, negotiation, treaty-signing, congressional, and presidential records connecting offensive limits to missile-defense constraints.",
+      caution: "SALT and ABM terms occur in later policy discussions; use dates and archival hierarchy to distinguish negotiation records from retrospective references.",
+      availableOnline: true,
+      resultStatus: "live-query-plan"
+    },
+    {
+      id: "nara-salt2-1973-1980",
+      label: "SALT II",
+      query: "SALT II",
+      phrase: true,
+      recordGroup: "",
+      startYear: 1973,
+      endYear: 1980,
+      eraId: "detente-and-salt2",
+      focus: "Ford and Carter administration descriptions concerning SALT II negotiations, verification, signature, and the ratification struggle.",
+      caution: "The search may retrieve files organized around domestic politics or broader foreign policy rather than the treaty text itself.",
+      availableOnline: true,
+      resultStatus: "live-query-plan"
+    },
+    {
+      id: "nara-pd59-1979-1982",
+      label: "PD-59 and nuclear employment policy",
+      query: "Presidential Directive 59",
+      phrase: true,
+      recordGroup: "",
+      startYear: 1979,
+      endYear: 1982,
+      eraId: "renewed-competition",
+      focus: "Descriptions and later briefing material bearing on Carter’s countervailing strategy and changes in nuclear-employment planning.",
+      caution: "Classification and later review history can make direct policy documentation sparse; absence of hits is not evidence of absence from the archive.",
+      availableOnline: true,
+      resultStatus: "live-query-plan"
+    },
+    {
+      id: "nara-euromissiles-1977-1988",
+      label: "Pershing II, SS-20, and the Euromissile contest",
+      query: "intermediate range missiles Europe",
+      phrase: false,
+      recordGroup: "",
+      startYear: 1977,
+      endYear: 1988,
+      eraId: "renewed-competition",
+      focus: "Diplomatic, military, public-affairs, deployment, and arms-control records concerning the contest over intermediate-range missiles in Europe.",
+      caution: "This intentionally searches the problem rather than only the Pershing II and SS-20 names. Compare title, description, and creator before asserting a bilateral connection.",
+      availableOnline: true,
+      resultStatus: "live-query-plan"
+    },
+    {
+      id: "nara-sdi-1983-1989",
+      label: "Strategic Defense Initiative",
+      query: "Strategic Defense Initiative",
+      phrase: true,
+      recordGroup: "",
+      startYear: 1983,
+      endYear: 1989,
+      eraId: "renewed-competition",
+      focus: "White House, NSC, defense, diplomatic, speech, and public-affairs descriptions connected to SDI and its strategic consequences.",
+      caution: "The phrase appears in advocacy, public correspondence, and technical program files as well as high-level policy records.",
+      availableOnline: true,
+      resultStatus: "live-query-plan"
+    },
+    {
+      id: "nara-reykjavik-1985-1988",
+      label: "Reykjavik Summit",
+      query: "Reykjavik Summit",
+      phrase: true,
+      recordGroup: "",
+      startYear: 1985,
+      endYear: 1988,
+      eraId: "reductions-and-end",
+      focus: "Presidential, summit, photographic, speech, and follow-on negotiating records surrounding the October 1986 encounter.",
+      caution: "Reykjavik is an interpretive pivot, not a signed agreement; later records are needed to trace what survived the meeting.",
+      availableOnline: true,
+      resultStatus: "live-query-plan"
+    },
+    {
+      id: "nara-inf-1977-1990",
+      label: "Intermediate-Range Nuclear Forces Treaty",
+      query: "Intermediate-Range Nuclear Forces Treaty",
+      phrase: true,
+      recordGroup: "",
+      startYear: 1977,
+      endYear: 1990,
+      eraId: "reductions-and-end",
+      focus: "Deployment, public diplomacy, treaty-signing, inspection, and implementation descriptions associated with the INF negotiations and agreement.",
+      caution: "Some returned records concern implementation after signature; distinguish negotiation, ratification, and elimination phases.",
+      availableOnline: true,
+      resultStatus: "live-query-plan"
+    },
+    {
+      id: "nara-start1-1981-1992",
+      label: "START I",
+      query: "START I Treaty",
+      phrase: true,
+      recordGroup: "",
+      startYear: 1981,
+      endYear: 1992,
+      eraId: "reductions-and-end",
+      focus: "Negotiation, summit, treaty-transmittal, ratification, and successor-state descriptions connected to START I.",
+      caution: "START I was signed in 1991 but did not enter into force until 1994; Catalog descriptions may span both periods.",
+      availableOnline: true,
+      resultStatus: "live-query-plan"
+    },
+    {
+      id: "nara-pni-1990-1992",
+      label: "1991 Presidential Nuclear Initiatives",
+      query: "tactical nuclear weapons Bush Gorbachev",
+      phrase: false,
+      recordGroup: "",
+      startYear: 1990,
+      endYear: 1992,
+      eraId: "reductions-and-end",
+      focus: "Bush administration address, implementation, diplomatic, and Soviet-response descriptions relating to reciprocal tactical-nuclear initiatives.",
+      caution: "The initiatives were reciprocal unilateral political commitments, not a treaty or a treaty-verified elimination regime.",
+      availableOnline: true,
+      resultStatus: "live-query-plan"
+    },
+    {
+      id: "nara-aec-testing-1947-1975",
+      label: "AEC weapons tests and effects",
+      query: "nuclear weapons testing",
+      phrase: false,
+      recordGroup: "326",
+      startYear: 1947,
+      endYear: 1975,
+      eraId: "parity-and-salt",
+      focus: "Record Group 326 descriptions concerning Atomic Energy Commission weapons tests, test operations, effects, and technical programs.",
+      caution: "Technical test records are a separate source layer from diplomatic decision records and should not be read as statements of national policy by themselves.",
+      availableOnline: true,
+      resultStatus: "live-query-plan"
+    },
+    {
+      id: "nara-nsc-evaluation-1947-1969",
+      label: "Early NSC net evaluation and Soviet vulnerability",
+      query: "nuclear weapons Soviet Union",
+      phrase: false,
+      recordGroup: "273",
+      startYear: 1947,
+      endYear: 1969,
+      eraId: "crisis-and-control",
+      focus: "Early Record Group 273 descriptions bearing on National Security Council net evaluation, strategic vulnerability, and nuclear assessments.",
+      caution: "RG 273 is primarily an early-NSC record group and this pathway spans several site periods. Later NSC records are more often found through presidential-library holdings.",
+      availableOnline: true,
+      resultStatus: "live-query-plan"
+    }
+  ],
+
   methods: [
     {
       title: "FRUS is the spine",
@@ -1750,7 +1991,7 @@ window.NUCLEAR_ARMS_DATA = {
     },
     {
       title: "Source layers stay separate",
-      summary: "FRUS, agreement texts, presidential statements, official data, and editorial summaries receive distinct labels. A summary never substitutes for a source."
+      summary: "FRUS, agreement texts, presidential statements, official data, live NARA leads, and editorial summaries remain distinct. A summary or Catalog match never substitutes for a source."
     },
     {
       title: "Soviet posture is qualified",
@@ -1804,6 +2045,13 @@ window.NUCLEAR_ARMS_DATA = {
       label: "FRUS statute",
       useNote: "22 U.S.C. § 4351 supplies the public standard quoted in the site’s orientation panel.",
       url: "https://uscode.house.gov/view.xhtml?req=%28title%3A22%20section%3A4351%20edition%3Aprelim%29"
+    },
+    {
+      id: "nara-api",
+      layer: "NARA",
+      label: "National Archives Catalog API",
+      useNote: "Live, on-demand Catalog metadata supplies archival leads. Results are not stored, reviewed into the curated ledger, or treated as proof of substantive relevance.",
+      url: "https://www.archives.gov/research/catalog/help/api"
     }
   ]
 };

@@ -4,7 +4,7 @@
   const data = window.NUCLEAR_ARMS_DATA || {
     meta: {}, lanes: [], milestones: [], lenses: [], eras: [], turningPoints: [],
     agreements: [], statements: [], frusDocuments: [], officialRecords: [],
-    pathways: [], stockpileSeries: [], dataNotes: [], methods: [], sources: []
+    pathways: [], naraQueries: [], stockpileSeries: [], dataNotes: [], methods: [], sources: []
   };
 
   const $ = (id) => document.getElementById(id);
@@ -23,8 +23,12 @@
     FRUS: "frus",
     Agreement: "agreement",
     "Presidential statement": "statement",
-    "Official data": "data"
+    "Official data": "data",
+    NARA: "nara"
   };
+
+  const runtimeConfig = window.NUCLEAR_ARMS_RUNTIME_CONFIG || {};
+  const naraProxyUrl = text(runtimeConfig.naraProxyUrl).replace(/\/+$/, "");
 
   const records = [
     ...asArray(data.frusDocuments).map((record) => ({ ...record, sourceType: "FRUS" })),
@@ -55,6 +59,7 @@
   const agreementState = { type: "", status: "", theme: "" };
   let activeEra = data.meta?.defaultEra || data.eras?.[0]?.id || "";
   let activePresident = "";
+  let naraStatusVersion = 0;
 
   function sourceBadge(sourceType) {
     return `<span class="badge ${sourceClasses[sourceType] || ""}">${escapeHtml(sourceType)}</span>`;
@@ -477,6 +482,192 @@
     </article>`).join("");
   }
 
+  function naraValue(value) {
+    if (value == null) return "";
+    if (["string", "number", "boolean"].includes(typeof value)) return text(value);
+    if (Array.isArray(value)) return value.map(naraValue).filter(Boolean).join("; ");
+    if (typeof value === "object") {
+      if (value.logicalDate) return text(value.logicalDate);
+      if (value.heading) return text(value.heading);
+      if (value.status || value.note) return text(value.status || value.note);
+      if (value.year) {
+        const parts = [value.year, value.month, value.day].filter((part) => part != null);
+        return parts.join("-");
+      }
+      return Object.values(value).map(naraValue).filter(Boolean).join("; ");
+    }
+    return "";
+  }
+
+  function naraCatalogSearchUrl(plan) {
+    return `https://catalog.archives.gov/search?q=${encodeURIComponent(plan.query)}`;
+  }
+
+  function naraMatch(hit, plan) {
+    const stopWords = new Set(["and", "for", "the", "with", "from", "treaty", "nuclear"]);
+    const tokens = normalize(plan.query).split(/\s+/).filter((token) => token.length > 2 && !stopWords.has(token));
+    const haystack = normalize([hit.title, hit.description, naraValue(hit.creators), hit.levelOfDescription, hit.recordGroupNumber].join(" "));
+    const matched = tokens.filter((token) => haystack.includes(token)).length;
+    const exact = normalize(plan.query) && haystack.includes(normalize(plan.query));
+    const recordGroupMatch = plan.recordGroup && text(hit.recordGroupNumber) === text(plan.recordGroup);
+    const score = (exact ? 20 : 0) + matched * 3 + (recordGroupMatch ? 2 : 0);
+    if (exact || (tokens.length && matched === tokens.length)) return { score, label: "all query terms matched", className: "match-all" };
+    if (matched >= Math.max(1, Math.ceil(tokens.length / 2))) return { score, label: "partial metadata match", className: "match-partial" };
+    if (recordGroupMatch) return { score, label: "record-group context", className: "match-context" };
+    return { score, label: "broad archival lead", className: "match-broad" };
+  }
+
+  function truncate(value, limit = 460) {
+    const source = text(value).replace(/\s+/g, " ").trim();
+    return source.length > limit ? `${source.slice(0, limit - 1).trimEnd()}…` : source;
+  }
+
+  async function fetchNaraJson(url, timeoutMs = 15000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(url, {
+        cache: "no-store",
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        signal: controller.signal
+      });
+      const contentType = response.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) throw new Error("The NARA gateway returned an unexpected response.");
+      const cacheControl = response.headers.get("cache-control") || "";
+      if (!cacheControl.includes("no-store")) throw new Error("The NARA gateway did not confirm its no-store policy.");
+      const payload = await response.json();
+      if (!response.ok) throw new Error(`The NARA gateway returned HTTP ${response.status}.`);
+      return payload;
+    } catch (error) {
+      if (error.name === "AbortError") throw new Error("The NARA request timed out.");
+      throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function selectedNaraPlan() {
+    return data.naraQueries.find((plan) => plan.id === $("naraQuery")?.value) || data.naraQueries[0];
+  }
+
+  function renderNaraPlan({ clearResults = false } = {}) {
+    const plan = selectedNaraPlan();
+    if (!plan) return;
+    const recordGroup = plan.recordGroup ? `Record Group ${plan.recordGroup}` : "All relevant Catalog holdings";
+    $("naraPlan").innerHTML = `<div>
+      <span class="folio">${escapeHtml(plan.startYear)}–${escapeHtml(plan.endYear)} · ${escapeHtml(recordGroup)}</span>
+      <h3>${escapeHtml(plan.label)}</h3>
+      <p>${escapeHtml(plan.focus)}</p>
+    </div>
+    <div class="nara-plan-meta">
+      <span><strong>Live query</strong>${escapeHtml(plan.query)}</span>
+      <span><strong>Discovery limit</strong>Online, unrestricted Catalog descriptions</span>
+      <p><strong>Use note:</strong> ${escapeHtml(plan.caution)}</p>
+      <a href="${escapeHtml(naraCatalogSearchUrl(plan))}" target="_blank" rel="noopener">Open keyword search in the official Catalog ↗</a>
+      <small>The Catalog fallback carries the keywords only; reapply the displayed date and record-group limits when reviewing results there.</small>
+    </div>`;
+    if (clearResults) {
+      $("naraResults").innerHTML = '<p class="empty-note">This pathway is ready. Run the search to request current Catalog metadata.</p>';
+    }
+  }
+
+  function naraResultCard(hit, plan) {
+    const naid = /^\d+$/.test(text(hit.naid).trim()) ? text(hit.naid).trim() : "";
+    const officialUrl = naid ? `https://catalog.archives.gov/id/${encodeURIComponent(naid)}` : naraCatalogSearchUrl(plan);
+    const match = naraMatch(hit, plan);
+    const title = truncate(naraValue(hit.title), 180) || (naid ? `NARA Catalog record ${naid}` : "Untitled Catalog description");
+    const date = truncate(naraValue(hit.dateNote), 160);
+    const description = truncate(naraValue(hit.description));
+    const creator = truncate(naraValue(hit.creators), 180);
+    const types = truncate(naraValue(hit.generalRecordsTypes), 140);
+    const restriction = truncate(naraValue(hit.useRestriction), 140);
+    const meta = [naid ? `NAID ${naid}` : "NAID not returned", naraValue(hit.levelOfDescription), hit.recordGroupNumber ? `RG ${hit.recordGroupNumber}` : ""].filter(Boolean).join(" · ");
+    return `<article class="nara-card">
+      <div class="badge-row"><span class="badge nara">NARA live metadata</span><span class="badge ${escapeHtml(match.className)}">${escapeHtml(match.label)}</span><span class="badge editorial">Unreviewed lead</span></div>
+      <h3><a href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener">${escapeHtml(title)}</a></h3>
+      <p class="record-meta">${escapeHtml(meta)}</p>
+      ${date ? `<p><strong>Date metadata:</strong> ${escapeHtml(date)}</p>` : ""}
+      ${creator ? `<p><strong>Creator metadata:</strong> ${escapeHtml(creator)}</p>` : ""}
+      ${types ? `<p><strong>Record type:</strong> ${escapeHtml(types)}</p>` : ""}
+      ${restriction ? `<p><strong>Use restriction:</strong> ${escapeHtml(restriction)}</p>` : ""}
+      ${description ? `<p>${escapeHtml(description)}</p>` : '<p class="caveat">No scope note was returned in this search response. Open the Catalog record for its archival hierarchy and full description.</p>'}
+      <p class="caveat">Metadata matching identifies a research lead; it does not establish substantive relevance or an exact item date.</p>
+    </article>`;
+  }
+
+  async function checkNaraAccess() {
+    const statusVersion = ++naraStatusVersion;
+    if (!naraProxyUrl) {
+      $("naraStatus").innerHTML = '<span class="status-dot is-error"></span><strong>Live gateway not configured.</strong> Official Catalog keyword searches remain available in every pathway.';
+      return;
+    }
+    try {
+      const payload = await fetchNaraJson(`${naraProxyUrl}/ping`, 8000);
+      if (!payload?.ok || !payload?.nara) throw new Error("NARA access is not ready.");
+      if (statusVersion !== naraStatusVersion) return;
+      $("naraStatus").innerHTML = '<span class="status-dot is-ready"></span><strong>Live NARA access ready.</strong> Searches run only when requested and responses are not stored.';
+    } catch {
+      if (statusVersion !== naraStatusVersion) return;
+      $("naraStatus").innerHTML = '<span class="status-dot is-error"></span><strong>Live NARA access is temporarily unavailable.</strong> The curated site and official Catalog fallbacks remain available.';
+    }
+  }
+
+  async function runNaraQuery() {
+    const plan = selectedNaraPlan();
+    const button = $("runNaraQuery");
+    if (!plan || !button) return;
+    if (!naraProxyUrl) {
+      $("naraResults").innerHTML = `<article class="nara-card"><h3>${escapeHtml(plan.label)}</h3><p>Live in-page access is not configured.</p><a href="${escapeHtml(naraCatalogSearchUrl(plan))}" target="_blank" rel="noopener">Continue with this keyword search in the official Catalog ↗</a></article>`;
+      return;
+    }
+    ++naraStatusVersion;
+    button.disabled = true;
+    $("naraQuery").disabled = true;
+    button.textContent = "Searching NARA…";
+    $("naraStatus").innerHTML = '<span class="status-dot is-searching"></span><strong>Requesting current Catalog metadata…</strong>';
+    $("naraResults").innerHTML = '<p class="loading-note">Running the bounded query. No prior response is substituted.</p>';
+    const params = new URLSearchParams({
+      q: plan.query,
+      date_start: String(plan.startYear),
+      date_end: String(plan.endYear),
+      limit: "12",
+      page: "1",
+      photos_only: "0",
+      type_of_materials: "any"
+    });
+    if (plan.recordGroup) params.set("record_group", plan.recordGroup);
+    if (plan.phrase) params.set("phrase", "1");
+    try {
+      const payload = await fetchNaraJson(`${naraProxyUrl}/nara/search?${params}`);
+      if (payload.recordStatus !== "live" || !Array.isArray(payload.hits)) throw new Error("The NARA gateway response did not identify a live result list.");
+      const uniqueHits = [...new Map(payload.hits.map((hit, index) => [text(hit.naid || `missing-${index}`), hit])).values()];
+      const ranked = uniqueHits.slice().sort((a, b) => naraMatch(b, plan).score - naraMatch(a, plan).score);
+      const total = Number.isFinite(Number(payload.total)) ? Number(payload.total) : ranked.length;
+      const retrieved = payload.retrievedAt ? new Date(payload.retrievedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : "just now";
+      $("naraStatus").innerHTML = `<span class="status-dot is-ready"></span><strong>Live NARA response.</strong> Showing ${formatNumber(ranked.length)} of ${formatNumber(total)} current Catalog descriptions · retrieved ${escapeHtml(retrieved)}.`;
+      $("naraResults").innerHTML = ranked.length
+        ? ranked.map((hit) => naraResultCard(hit, plan)).join("")
+        : `<article class="nara-card"><h3>No descriptions returned</h3><p>Try the keyword-only version in the official Catalog. Date and record-group filters may exclude records described at a broader archival level.</p><a href="${escapeHtml(naraCatalogSearchUrl(plan))}" target="_blank" rel="noopener">Open official Catalog search ↗</a></article>`;
+    } catch (error) {
+      $("naraStatus").innerHTML = '<span class="status-dot is-error"></span><strong>Live NARA search is unavailable.</strong> No stale or cached response has been substituted.';
+      $("naraResults").innerHTML = `<article class="nara-card"><h3>${escapeHtml(plan.label)}</h3><p>${escapeHtml(error.message)}</p><a href="${escapeHtml(naraCatalogSearchUrl(plan))}" target="_blank" rel="noopener">Continue with this keyword search in the official Catalog ↗</a></article>`;
+    } finally {
+      button.disabled = false;
+      $("naraQuery").disabled = false;
+      button.textContent = "Search live NARA metadata";
+    }
+  }
+
+  function initNara() {
+    if (!data.naraQueries.length) return;
+    $("naraQuery").innerHTML = data.naraQueries.map((plan) => `<option value="${escapeHtml(plan.id)}">${escapeHtml(`${plan.startYear}–${plan.endYear} · ${plan.label}`)}</option>`).join("");
+    $("naraQuery").addEventListener("change", () => renderNaraPlan({ clearResults: true }));
+    $("runNaraQuery").addEventListener("click", runNaraQuery);
+    renderNaraPlan();
+    checkNaraAccess();
+  }
+
   function populateRecordFilters() {
     $("recordSource").innerHTML = optionMarkup(unique(records.map((record) => record.sourceType)), "All source layers", searchState.source, (value) => value);
     $("recordEra").innerHTML = optionMarkup(data.eras.map((era) => era.id), "All periods", searchState.era, (id) => eraById.get(id)?.label || id);
@@ -572,6 +763,7 @@
     initAgreements();
     initStatements();
     renderPathways();
+    initNara();
     initRecords();
     renderMethod();
     initDelegatedActions();
