@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+dist/
+link-report.json
+npm-debug.log*

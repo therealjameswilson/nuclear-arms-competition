@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this research portal, please cite it as below. Cite the linked official documents separately for substantive claims."
+title: "The U.S.-Soviet Nuclear Arms Competition, 1945-1992"
+type: software
+authors:
+  - family-names: Wilson
+    given-names: James Graham
+repository-code: "https://github.com/therealjameswilson/nuclear-arms-competition"
+url: "https://therealjameswilson.github.io/nuclear-arms-competition/records-stage.html"
+license: MIT
+version: 1.0.0
+date-released: 2026-07-10

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the nuclear arms competition between the United States and the Soviet Union from 1945 through 1992, with Foreign Relations of the United States as the documentary spine.">
+  <meta name="theme-color" content="#10283d">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The U.S.–Soviet Nuclear Arms Competition, 1945–1992">
+  <meta property="og:description" content="A FRUS-centered research desk linking official agreements, presidential statements, and U.S. government data.">
+  <meta property="og:url" content="https://therealjameswilson.github.io/nuclear-arms-competition/records-stage.html">
+  <link rel="canonical" href="https://therealjameswilson.github.io/nuclear-arms-competition/records-stage.html">
+  <title>The U.S.–Soviet Nuclear Arms Competition, 1945–1992</title>
+  <link rel="stylesheet" href="assets/site.css?v=1.0.0">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-main">
+      <a class="brand" href="#overview" aria-label="Nuclear Arms Competition home">
+        <span class="brand-mark" aria-hidden="true">FRUS</span>
+        <span><small>Historical decision support</small><strong>Nuclear Arms Competition, 1945–1992</strong></span>
+      </a>
+      <nav class="primary-nav" id="primaryNav" aria-label="Primary navigation">
+        <a href="#overview">Overview</a>
+        <a href="#system">Competition</a>
+        <a href="#periods">Periods</a>
+        <a href="#turning-points">Turning points</a>
+        <a href="#agreements">Agreements</a>
+        <a href="#presidents">Presidents</a>
+        <a href="#frus">FRUS pathways</a>
+        <a href="#records">Records</a>
+        <a href="#method">Method</a>
+      </nav>
+      <div class="header-actions">
+        <button class="header-button nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="primaryNav"><span aria-hidden="true">☰</span><span class="visually-hidden">Menu</span></button>
+        <button class="header-button" id="themeToggle" type="button"><span aria-hidden="true">◐</span><span class="visually-hidden">Toggle color theme</span></button>
+      </div>
+    </div>
+    <p class="status-line">Public research demonstrator · Official U.S. government records and editorial summaries · Not an official Department of State product</p>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" id="overview" aria-labelledby="page-title">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">A documentary operating picture · 1945–1992</p>
+          <h1 id="page-title">The United States, the Soviet Union, and the <span>nuclear arms competition</span></h1>
+          <p class="hero-deck">Follow the choices that built, stabilized, and ultimately began to reduce the most destructive arsenals in history—with <em>Foreign Relations of the United States</em> as the spine and official treaty texts, presidential statements, and U.S. government data as supporting layers.</p>
+          <form class="search-form" id="globalSearchForm" role="search">
+            <label for="globalQuery">Search the historical record</label>
+            <div class="search-row">
+              <input id="globalQuery" name="q" type="search" autocomplete="off" placeholder="Try Reykjavik, test ban, Cuban Missile Crisis, verification, or START">
+              <button type="submit">Search</button>
+            </div>
+          </form>
+          <div class="quick-links" id="quickLinks" aria-label="Suggested searches"></div>
+        </div>
+        <aside class="source-principle" aria-labelledby="source-principle-title">
+          <span class="folio">The documentary standard</span>
+          <h2 id="source-principle-title"><q>A thorough, accurate, and reliable documentary record</q></h2>
+          <p>of major United States foreign policy decisions and significant United States diplomatic activity.</p>
+          <p class="statute-citation"><cite>Foreign Relations of the United States</cite> · 22 U.S.C. § 4351(a)</p>
+          <a class="button-link inverse" href="https://uscode.house.gov/view.xhtml?req=%28title%3A22%20section%3A4351%20edition%3Aprelim%29" target="_blank" rel="noopener">Read the FRUS statute <span aria-hidden="true">↗</span></a>
+        </aside>
+      </div>
+      <div class="scope-strip" id="metricsStrip" aria-label="Research coverage"></div>
+    </section>
+
+    <section class="search-results section is-hidden" id="searchResultsSection" aria-labelledby="search-results-title">
+      <div class="section-heading inline-heading">
+        <div><p class="eyebrow">Unified metadata search</p><h2 id="search-results-title">Records matching your question</h2></div>
+        <button class="quiet-button" id="closeSearch" type="button">Close results</button>
+      </div>
+      <p class="result-summary" id="globalResultsSummary" aria-live="polite"></p>
+      <div class="record-grid" id="globalResults"></div>
+    </section>
+
+    <section class="system-band" id="system" aria-labelledby="system-title">
+      <div class="section system-heading">
+        <div>
+          <p class="eyebrow">Interactive competition ledger</p>
+          <h2 id="system-title">See pressure, response, danger, and restraint in the same frame</h2>
+        </div>
+        <p>The ledger is an interpretive index to dated records—not a claim that every development had a single cause. Select a year, lane, or side to see the official sources behind the pattern.</p>
+      </div>
+      <div class="ledger-shell">
+        <div class="ledger-toolbar">
+          <button class="year-step" id="yearPrev" type="button" aria-label="Previous year">−</button>
+          <div class="year-control">
+            <label for="ledgerYear">Historical year <output id="ledgerYearValue" for="ledgerYear">1962</output></label>
+            <input id="ledgerYear" type="range" min="1945" max="1992" value="1962" step="1">
+            <div class="year-ticks" aria-hidden="true"><span>1945</span><span>1953</span><span>1962</span><span>1972</span><span>1983</span><span>1992</span></div>
+          </div>
+          <button class="year-step" id="yearNext" type="button" aria-label="Next year">+</button>
+          <div class="control"><label for="ledgerLane">Lane</label><select id="ledgerLane"></select></div>
+          <div class="control"><label for="ledgerSide">Actor</label><select id="ledgerSide"></select></div>
+        </div>
+        <div class="ledger-workbench">
+          <div class="competition-ledger" id="competitionLedger" aria-label="Timeline of competition milestones"></div>
+          <aside class="ledger-inspector" id="ledgerInspector" aria-live="polite"></aside>
+        </div>
+        <div class="ledger-window" id="ledgerWindow" aria-live="polite"></div>
+        <details class="accessible-table">
+          <summary>Open an accessible table for the competition ledger</summary>
+          <p>Rows list the same curated milestones shown in the interactive ledger. Dates and links lead to official U.S. government records.</p>
+          <div class="table-scroll"><table><thead><tr><th>Date</th><th>Lane</th><th>Actor</th><th>Milestone</th><th>Official source</th></tr></thead><tbody id="ledgerTableBody"></tbody></table></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="lenses" aria-labelledby="lenses-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">Three questions for the record</p><h2 id="lenses-title">Read beyond a simple count of weapons</h2></div>
+        <p>The competition turned on capabilities, beliefs about vulnerability, and the possibility of enforceable restraint. Each lens opens its linked documentary trail.</p>
+      </div>
+      <div class="lens-grid" id="lensGrid"></div>
+    </section>
+
+    <section class="section-band" id="periods">
+      <div class="section" aria-labelledby="periods-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">Explore by period</p><h2 id="periods-title">Seven phases of a changing strategic system</h2></div>
+          <p>Era boundaries are editorial aids. The underlying record remains searchable by exact date, administration, theme, and source layer.</p>
+        </div>
+        <div class="period-rail" id="periodRail" role="tablist" aria-label="Historical periods"></div>
+        <div class="period-detail" id="periodDetail" role="tabpanel" tabindex="0" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="section" id="turning-points" aria-labelledby="turning-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">Decision points</p><h2 id="turning-title">Moments when the competition changed direction</h2></div>
+        <p>These are not the only important events. They are compact routes through crises, breakthroughs, and institutional changes with unusually dense official documentation.</p>
+      </div>
+      <div class="turning-grid" id="turningGrid"></div>
+    </section>
+
+    <section class="feature-band" aria-labelledby="feature-title">
+      <div class="section feature-grid">
+        <div class="feature-copy">
+          <p class="eyebrow">Featured documentary episode</p>
+          <h2 id="feature-title">Reykjavik, 1986: failure at the table, breakthrough in the record</h2>
+          <p>Reykjavik did not produce a signed agreement. It exposed how far Reagan and Gorbachev could move on offensive reductions—and how decisively strategic defense still divided them. Read the memoranda of conversation beside the President’s public account.</p>
+          <div class="evidence-labels"><span>FRUS conversations</span><span>Presidential statement</span><span>Editorial synthesis</span></div>
+          <div id="featuredRecords"></div>
+        </div>
+        <aside class="feature-note">
+          <span class="folio">Interpretive caution</span>
+          <h3>A near agreement is not an agreement</h3>
+          <p>The portal treats Reykjavik as a negotiating pivot, not as a completed disarmament settlement. Later INF and START records show what survived the encounter.</p>
+          <button class="button-link button-reset" type="button" data-search-query="Reykjavik">Open the Reykjavik record set</button>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="numbers" aria-labelledby="numbers-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">Policy in numbers</p><h2 id="numbers-title">The U.S. stockpile rose, peaked, and contracted before the Soviet Union ended</h2></div>
+        <p>This is an official U.S. series, not a bilateral arsenal comparison. A comparable Soviet stockpile series is not inferred or filled from non-government estimates.</p>
+      </div>
+      <div class="numbers-grid">
+        <div class="stockpile-panel">
+          <div class="stockpile-summary" id="stockpileSummary"></div>
+          <div class="stockpile-chart" id="stockpileChart" role="group" aria-label="Selected annual totals from the official United States nuclear weapons stockpile series"></div>
+          <p class="chart-note">End-of-fiscal-year stockpile totals; retired weapons awaiting dismantlement are excluded. Hover or focus a bar for the exact value.</p>
+        </div>
+        <aside class="data-notes" id="dataNotes"></aside>
+      </div>
+    </section>
+
+    <section class="section-band" id="agreements">
+      <div class="section" aria-labelledby="agreements-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">Treaties, agreements, and reciprocal initiatives</p><h2 id="agreements-title">The architecture built to bound the competition</h2></div>
+          <p>Signed treaties, executive agreements, political commitments, and reciprocal unilateral initiatives are labeled separately. The link on every card opens an official text or official treaty record.</p>
+        </div>
+        <div class="filter-bar">
+          <div class="control"><label for="agreementType">Instrument</label><select id="agreementType"></select></div>
+          <div class="control"><label for="agreementStatus">Status by 1992</label><select id="agreementStatus"></select></div>
+          <div class="control"><label for="agreementTheme">Theme</label><select id="agreementTheme"></select></div>
+          <strong id="agreementCount" aria-live="polite"></strong>
+        </div>
+        <div class="agreement-grid" id="agreementGrid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="presidents" aria-labelledby="presidents-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">The public record</p><h2 id="presidents-title">How U.S. Presidents explained the stakes</h2></div>
+        <p>Public statements reveal what Presidents asked Americans and allies to accept: monopoly, deterrence, testing, vulnerability, negotiation, defense, and reduction.</p>
+      </div>
+      <div class="statement-tabs" id="statementTabs" role="group" aria-label="Filter statements by President"></div>
+      <div class="statement-grid" id="statementGrid"></div>
+    </section>
+
+    <section class="frus-band" id="frus" aria-labelledby="frus-title">
+      <div class="section">
+        <div class="section-heading light-heading">
+          <div><p class="eyebrow">Foreign Relations of the United States</p><h2 id="frus-title">Move through the documentary spine</h2></div>
+          <p>The pathways connect curated documents to the volumes that contain the wider policy record. FRUS is authoritative for U.S. foreign-policy documentation, but it is selective and U.S.-centered.</p>
+        </div>
+        <div class="pathway-grid" id="pathwayGrid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="records" aria-labelledby="records-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">Evidence ledger</p><h2 id="records-title">Search every curated record</h2></div>
+        <p>Filter across FRUS documents, official agreement texts, presidential statements, and official data records. Editorial summaries never replace the linked source.</p>
+      </div>
+      <div class="explorer-shell">
+        <div class="filter-bar explorer-filters">
+          <div class="control grow"><label for="recordQuery">Keyword</label><input id="recordQuery" type="search" placeholder="Search titles, summaries, themes, people, and systems"></div>
+          <div class="control"><label for="recordSource">Source layer</label><select id="recordSource"></select></div>
+          <div class="control"><label for="recordEra">Period</label><select id="recordEra"></select></div>
+          <div class="control"><label for="recordTheme">Theme</label><select id="recordTheme"></select></div>
+          <div class="control"><label for="recordPresident">Administration</label><select id="recordPresident"></select></div>
+        </div>
+        <div class="results-toolbar"><strong id="recordCount" aria-live="polite"></strong><button class="quiet-button" id="clearFilters" type="button">Clear filters</button></div>
+        <div class="record-grid" id="recordGrid"></div>
+        <button class="button-link button-reset load-more" id="loadMore" type="button">Show more records</button>
+      </div>
+    </section>
+
+    <section class="section-band" id="method">
+      <div class="section" aria-labelledby="method-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">Method and limits</p><h2 id="method-title">How to read this portal</h2></div>
+          <p>Source hierarchy, record status, and uncertainty are part of the interface—not hidden in a footnote.</p>
+        </div>
+        <div class="method-grid" id="methodGrid"></div>
+        <div class="source-register" id="sourceRegister"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <strong>The U.S.–Soviet Nuclear Arms Competition, 1945–1992</strong>
+      <p>A public, source-first research demonstrator built around <em>Foreign Relations of the United States</em>.</p>
+    </div>
+    <div class="footer-links">
+      <a href="#overview">Top</a>
+      <a href="#records">Evidence ledger</a>
+      <a href="#method">Method</a>
+      <a id="repoLink" href="https://github.com/therealjameswilson/nuclear-arms-competition" target="_blank" rel="noopener">GitHub repository ↗</a>
+    </div>
+  </footer>
+
+  <dialog class="record-dialog" id="recordDialog" aria-labelledby="dialogTitle">
+    <button class="dialog-close" id="dialogClose" type="button" aria-label="Close record">×</button>
+    <div id="dialogContent"></div>
+  </dialog>
+
+  <script src="data/site-data.js?v=1.0.0"></script>
+  <script src="assets/app.js?v=1.0.0"></script>
+</body>
+</html>
