@@ -11,9 +11,32 @@ FRUS is authoritative for the documentary record it publishes, but it is selecti
 ## Supporting official layers
 
 - Agreement cards link to official treaty texts or official treaty records from the Department of State, Congress, GovInfo, presidential libraries, or FRUS.
-- Presidential cards link to the Public Papers of the Presidents, presidential libraries, or other official U.S. government publications.
+- Presidential cards link to the Public Papers of the Presidents or presidential-library records and provide exactly one reference for each term served from Truman through George H. W. Bush.
+- State FOIA cards link directly to released PDFs in the Department of State FOIA Reading Room and retain the displayed case and document identifiers.
 - Quantitative panels use official U.S. government data. The stockpile series comes from the National Nuclear Security Administration; the nuclear-test total comes from the Department of Energy's official test chronology.
 - The NARA discovery panel requests current Catalog metadata through a server-side gateway and keeps those results outside the curated record set.
+
+## Presidential term reference policy
+
+The presidential layer is a term-by-term route through the public record, not a claim that one speech can summarize an administration. It contains 14 references: two each for Truman, Eisenhower, Johnson, Nixon, and Reagan, and one each for Kennedy, Ford, Carter, and George H. W. Bush.
+
+- A term inherited after a presidential death or resignation is counted separately from an elected term.
+- Kennedy's term and Nixon's second term are retained as shortened terms; Ford's inherited term is separately represented.
+- Each selected reference must address nuclear use, competition, testing, production, deterrence, strategic negotiation, defense, or reduction.
+- The linked presidential text is an official U.S. government publication or presidential-library record.
+- The competition ledger carries the same 14 references so every term is represented in both the chronology and the public-record section.
+- Other presidential statements remain discoverable through the FRUS, agreement, and archival layers where relevant, but the presidential card set stays at one reference per term.
+
+## State Department FOIA release policy
+
+The FOIA section is a curated declassification layer, not a mirror of the Reading Room and not a live keyword search. Its milestone documents were selected because they add material on intelligence assessment, technical verification, negotiating instructions, allied consultation, public diplomacy, or implementation to the FRUS-centered narrative.
+
+- Each card opens the released PDF on `foia.state.gov` and preserves a case number and document identifier when the Reading Room supplies them.
+- Some older Reading Room files expose only a legacy filename. The site labels those files and does not invent a case number.
+- The date in a FOIA review stamp is a release or review date, not necessarily the historical document date.
+- Several digitized microfiche records return the placeholder date `0001-01-01` in Reading Room search metadata. Their historical dates were verified inside the scans and are explicitly described as document dates.
+- OCR quality, release markings, and redactions vary. The editorial summary is a research aid; the PDF remains the source.
+- Inclusion records a useful released document, not completeness of the FOIA case or a judgment that every item in the associated case is relevant.
 
 ## NARA discovery policy
 
@@ -31,7 +54,7 @@ The interface displays NARA’s required non-endorsement notice. Current terms a
 
 ## Editorial rules
 
-- Editorial summaries are always labeled and never replace the linked source.
+- Editorial summaries are always labeled and never replace the linked source, including released FOIA scans.
 - Treaty status is stated as of 1992 unless a card explicitly gives a later entry-into-force date needed to prevent confusion.
 - SALT II is labeled signed but not ratified and never in force.
 - The Threshold Test Ban Treaty and Peaceful Nuclear Explosions Treaty are labeled as entering into force in 1990, not at signature.

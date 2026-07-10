@@ -6,9 +6,10 @@ const context = { window: {} };
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(new URL("data/site-data.js", root), "utf8"), context);
 const data = context.window.NUCLEAR_ARMS_DATA;
-const records = [...data.frusDocuments, ...data.agreements, ...data.statements, ...data.officialRecords];
+const records = [...data.frusDocuments, ...data.foiaDocuments, ...data.agreements, ...data.statements, ...data.officialRecords];
 const urls = [...new Set([
   ...records.map((record) => record.url),
+  ...data.foiaDocuments.map((record) => record.relatedUrl),
   ...data.pathways.flatMap((pathway) => pathway.volumeLinks),
   ...data.sources.map((source) => source.url)
 ])].filter((url) => /^https:\/\//.test(url));

@@ -19,6 +19,7 @@ const collections = [
   ["FRUS documents", data?.frusDocuments],
   ["agreements and initiatives", data?.agreements],
   ["presidential statements", data?.statements],
+  ["State FOIA documents", data?.foiaDocuments],
   ["official data records", data?.officialRecords]
 ];
 const records = collections.flatMap(([, items]) => Array.isArray(items) ? items : []);
@@ -39,16 +40,66 @@ for (const record of records) {
   if (!String(record.url).startsWith("https://")) fail(`${record.id} does not use an HTTPS source URL`);
 }
 
+if ((data?.foiaDocuments || []).length < 12) fail("the State FOIA layer should contain at least 12 milestone documents");
+for (const record of data?.foiaDocuments || []) {
+  if (!String(record.url).startsWith("https://foia.state.gov/")) fail(`${record.id} does not link to the State FOIA Reading Room`);
+  if (!record.caseNumber && !String(record.documentNumber || "").startsWith("Legacy file")) fail(`${record.id} must preserve a FOIA case number or legacy file reference`);
+}
+
+const expectedPresidentialTerms = new Map([
+  ["truman-1945-1949", { president: "Harry S. Truman", termStart: "1945-04-12", termEnd: "1949-01-20" }],
+  ["truman-1949-1953", { president: "Harry S. Truman", termStart: "1949-01-20", termEnd: "1953-01-20" }],
+  ["eisenhower-1953-1957", { president: "Dwight D. Eisenhower", termStart: "1953-01-20", termEnd: "1957-01-20" }],
+  ["eisenhower-1957-1961", { president: "Dwight D. Eisenhower", termStart: "1957-01-20", termEnd: "1961-01-20" }],
+  ["kennedy-1961-1963", { president: "John F. Kennedy", termStart: "1961-01-20", termEnd: "1963-11-22" }],
+  ["johnson-1963-1965", { president: "Lyndon B. Johnson", termStart: "1963-11-22", termEnd: "1965-01-20" }],
+  ["johnson-1965-1969", { president: "Lyndon B. Johnson", termStart: "1965-01-20", termEnd: "1969-01-20" }],
+  ["nixon-1969-1973", { president: "Richard Nixon", termStart: "1969-01-20", termEnd: "1973-01-20" }],
+  ["nixon-1973-1974", { president: "Richard Nixon", termStart: "1973-01-20", termEnd: "1974-08-09" }],
+  ["ford-1974-1977", { president: "Gerald R. Ford", termStart: "1974-08-09", termEnd: "1977-01-20" }],
+  ["carter-1977-1981", { president: "Jimmy Carter", termStart: "1977-01-20", termEnd: "1981-01-20" }],
+  ["reagan-1981-1985", { president: "Ronald Reagan", termStart: "1981-01-20", termEnd: "1985-01-20" }],
+  ["reagan-1985-1989", { president: "Ronald Reagan", termStart: "1985-01-20", termEnd: "1989-01-20" }],
+  ["bush-1989-1993", { president: "George H. W. Bush", termStart: "1989-01-20", termEnd: "1993-01-20" }]
+]);
+const statementsByTerm = new Map();
+if ((data?.statements || []).length !== expectedPresidentialTerms.size) fail("the presidential layer must contain exactly one reference for each of 14 served terms");
+for (const statement of data?.statements || []) {
+  for (const field of ["president", "termId", "termLabel", "termStart", "termEnd"]) {
+    if (!statement[field]) fail(`${statement.id} is missing presidential ${field}`);
+  }
+  const expectedTerm = expectedPresidentialTerms.get(statement.termId);
+  if (!expectedTerm) fail(`${statement.id} uses unexpected presidential term ${statement.termId}`);
+  if (statementsByTerm.has(statement.termId)) fail(`duplicate presidential term reference ${statement.termId}`);
+  statementsByTerm.set(statement.termId, statement);
+  for (const field of ["president", "termStart", "termEnd"]) {
+    if (expectedTerm && statement[field] !== expectedTerm[field]) fail(`${statement.id} has incorrect ${field} for ${statement.termId}`);
+  }
+  if (statement.date < statement.termStart || statement.date > statement.termEnd) fail(`${statement.id} falls outside ${statement.termId}`);
+}
+for (const [termId, expectedTerm] of expectedPresidentialTerms) {
+  if (!statementsByTerm.has(termId)) fail(`missing presidential term reference ${termId} for ${expectedTerm.president}`);
+}
+
 const eras = new Map((data?.eras || []).map((era) => [era.id, era]));
 for (const record of records) {
   if (!eras.has(record.eraId)) fail(`${record.id} references missing era ${record.eraId}`);
 }
 
 const milestones = new Map((data?.milestones || []).map((item) => [item.id, item]));
+const milestoneTerms = new Set();
 for (const milestone of milestones.values()) {
   if (!ids.has(milestone.recordId)) fail(`${milestone.id} references missing record ${milestone.recordId}`);
   if (milestone.year < 1945 || milestone.year > 1992) fail(`${milestone.id} is outside 1945-1992`);
+  if (milestone.presidentialTermId) {
+    const statement = statementsByTerm.get(milestone.presidentialTermId);
+    if (!statement) fail(`${milestone.id} references missing presidential term ${milestone.presidentialTermId}`);
+    if (statement?.id !== milestone.recordId) fail(`${milestone.id} does not link its term to the matching presidential reference`);
+    if (milestoneTerms.has(milestone.presidentialTermId)) fail(`duplicate ledger reference for presidential term ${milestone.presidentialTermId}`);
+    milestoneTerms.add(milestone.presidentialTermId);
+  }
 }
+if (milestoneTerms.size !== statementsByTerm.size) fail("the competition ledger must include exactly one reference for every presidential term");
 
 for (const era of eras.values()) {
   for (const id of era.recordIds || []) if (!ids.has(id)) fail(`${era.id} references missing record ${id}`);
@@ -86,7 +137,8 @@ if (Math.max(...stockpile.map((item) => item.value)) !== 31255) fail("official s
 const html = read("records-stage.html");
 const requiredIds = [
   "overview", "system", "periods", "turning-points", "agreements", "presidents",
-  "frus", "nara", "records", "method", "competitionLedger", "recordGrid", "recordDialog",
+  "frus", "foia", "nara", "records", "method", "competitionLedger", "recordGrid", "recordDialog",
+  "foiaTabs", "foiaCount", "foiaGrid", "statementSummary",
   "naraQuery", "runNaraQuery", "naraPlan", "naraStatus", "naraResults"
 ];
 for (const id of requiredIds) {
@@ -97,6 +149,6 @@ for (const asset of ["assets/site.css", "assets/runtime-config.js", "assets/app.
 }
 
 if (!process.exitCode) {
-  console.log(`Validated ${records.length} records: ${data.frusDocuments.length} FRUS, ${data.agreements.length} agreements/initiatives, ${data.statements.length} presidential statements, ${data.officialRecords.length} official data records.`);
-  console.log(`Validated ${milestones.size} milestones, ${eras.size} periods, ${data.pathways.length} FRUS pathways, ${naraIds.size} NARA query plans, and ${stockpile.length} annual stockpile values.`);
+  console.log(`Validated ${records.length} records: ${data.frusDocuments.length} FRUS, ${data.foiaDocuments.length} State FOIA, ${data.agreements.length} agreements/initiatives, ${data.statements.length} presidential term references, ${data.officialRecords.length} official data records.`);
+  console.log(`Validated ${milestones.size} milestones including ${milestoneTerms.size} presidential terms, ${eras.size} periods, ${data.pathways.length} FRUS pathways, ${naraIds.size} NARA query plans, and ${stockpile.length} annual stockpile values.`);
 }
