@@ -19,6 +19,7 @@ const collections = [
   ["FRUS documents", data?.frusDocuments],
   ["agreements and initiatives", data?.agreements],
   ["presidential statements", data?.statements],
+  ["State FOIA documents", data?.foiaDocuments],
   ["official data records", data?.officialRecords]
 ];
 const records = collections.flatMap(([, items]) => Array.isArray(items) ? items : []);
@@ -37,6 +38,12 @@ for (const record of records) {
   const year = Number(String(record.date).slice(0, 4));
   if (!Number.isInteger(year) || year < 1945 || year > 1992) fail(`${record.id} has an out-of-scope date: ${record.date}`);
   if (!String(record.url).startsWith("https://")) fail(`${record.id} does not use an HTTPS source URL`);
+}
+
+if ((data?.foiaDocuments || []).length < 12) fail("the State FOIA layer should contain at least 12 milestone documents");
+for (const record of data?.foiaDocuments || []) {
+  if (!String(record.url).startsWith("https://foia.state.gov/")) fail(`${record.id} does not link to the State FOIA Reading Room`);
+  if (!record.caseNumber && !String(record.documentNumber || "").startsWith("Legacy file")) fail(`${record.id} must preserve a FOIA case number or legacy file reference`);
 }
 
 const eras = new Map((data?.eras || []).map((era) => [era.id, era]));
@@ -86,7 +93,8 @@ if (Math.max(...stockpile.map((item) => item.value)) !== 31255) fail("official s
 const html = read("records-stage.html");
 const requiredIds = [
   "overview", "system", "periods", "turning-points", "agreements", "presidents",
-  "frus", "nara", "records", "method", "competitionLedger", "recordGrid", "recordDialog",
+  "frus", "foia", "nara", "records", "method", "competitionLedger", "recordGrid", "recordDialog",
+  "foiaTabs", "foiaCount", "foiaGrid",
   "naraQuery", "runNaraQuery", "naraPlan", "naraStatus", "naraResults"
 ];
 for (const id of requiredIds) {
@@ -97,6 +105,6 @@ for (const asset of ["assets/site.css", "assets/runtime-config.js", "assets/app.
 }
 
 if (!process.exitCode) {
-  console.log(`Validated ${records.length} records: ${data.frusDocuments.length} FRUS, ${data.agreements.length} agreements/initiatives, ${data.statements.length} presidential statements, ${data.officialRecords.length} official data records.`);
+  console.log(`Validated ${records.length} records: ${data.frusDocuments.length} FRUS, ${data.foiaDocuments.length} State FOIA, ${data.agreements.length} agreements/initiatives, ${data.statements.length} presidential statements, ${data.officialRecords.length} official data records.`);
   console.log(`Validated ${milestones.size} milestones, ${eras.size} periods, ${data.pathways.length} FRUS pathways, ${naraIds.size} NARA query plans, and ${stockpile.length} annual stockpile values.`);
 }

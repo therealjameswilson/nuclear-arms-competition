@@ -17,10 +17,12 @@
   --rust: #a64d43;
   --blue: #317a9b;
   --teal: #347d77;
+  --violet: #705b8f;
   --soft-blue: #e4eef2;
   --soft-green: #edf0e4;
   --soft-amber: #f4ead6;
   --soft-red: #f4e4e1;
+  --soft-violet: #eee9f4;
   --shadow: 0 14px 36px rgba(12, 31, 47, 0.10);
   --shadow-small: 0 5px 16px rgba(12, 31, 47, 0.08);
   --radius: 7px;
@@ -46,10 +48,12 @@
   --rust: #dc7b70;
   --blue: #64a8c7;
   --teal: #6db6ae;
+  --violet: #bea2db;
   --soft-blue: #193343;
   --soft-green: #283626;
   --soft-amber: #3b3020;
   --soft-red: #3b2726;
+  --soft-violet: #342b40;
   --shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
   --shadow-small: 0 5px 16px rgba(0, 0, 0, 0.22);
 }
@@ -96,6 +100,8 @@ summary:focus-visible {
   white-space: nowrap !important;
   border: 0 !important;
 }
+
+.no-break { white-space: nowrap; }
 
 .skip-link {
   position: fixed;
@@ -555,6 +561,7 @@ th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: le
 .badge.statement { color: var(--amber-dark); background: var(--soft-amber); border-color: #dfca9e; }
 .badge.data { color: var(--teal); background: #e4f0ed; border-color: #bad3ce; }
 .badge.nara { color: var(--teal); background: #e4f0ed; border-color: #bad3ce; }
+.badge.foia { color: var(--violet); background: var(--soft-violet); border-color: color-mix(in srgb, var(--violet) 45%, var(--line)); }
 [data-theme="dark"] .badge.data,
 [data-theme="dark"] .badge.nara { background: #1d3836; }
 .badge.match-all { color: var(--atomic-dark); background: var(--soft-green); }
@@ -624,6 +631,25 @@ th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: le
 .pathway-volumes a:hover { text-decoration: underline; }
 .pathway-card button { color: #b8dce8; }
 
+.foia-shell { padding: 24px; background: var(--paper); border: 1px solid var(--line); border-top: 5px solid var(--violet); box-shadow: var(--shadow-small); }
+.foia-toolbar { display: flex; justify-content: space-between; gap: 28px; align-items: center; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.foia-toolbar strong { display: block; color: var(--violet); font-family: Georgia, "Times New Roman", serif; font-size: 23px; font-weight: 500; }
+.foia-toolbar p { max-width: 850px; margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+.foia-toolbar .button-link { flex: 0 0 auto; }
+.foia-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 18px 0 10px; }
+.foia-tab { padding: 7px 10px; color: var(--muted); background: var(--panel); border: 1px solid var(--line-strong); border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; }
+.foia-tab[aria-pressed="true"] { color: #fff; background: var(--violet); border-color: var(--violet); }
+[data-theme="dark"] .foia-tab[aria-pressed="true"] { color: #17101f; }
+.foia-count { margin: 0 0 12px; color: var(--muted); font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; }
+.foia-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.foia-card { min-height: 275px; padding: 20px; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--violet); }
+.foia-card h3 { margin: 11px 0 7px; font-family: Georgia, "Times New Roman", serif; font-size: 21px; font-weight: 500; line-height: 1.2; }
+.foia-card p { color: var(--muted); font-size: 12px; }
+.foia-card .foia-reference { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); font-size: 10px; font-weight: 750; text-transform: uppercase; letter-spacing: .03em; }
+.foia-card .card-actions { margin-top: 10px; }
+.foia-note { display: grid; grid-template-columns: minmax(180px, .35fr) minmax(0, 1fr); gap: 20px; margin-top: 20px; padding: 16px 18px; color: var(--ink); background: var(--soft-violet); border: 1px solid var(--line); border-left: 5px solid var(--violet); font-size: 12px; }
+.foia-note strong { color: var(--violet); font-size: 10px; text-transform: uppercase; letter-spacing: .05em; }
+
 .explorer-shell { padding: 18px; background: var(--panel); border: 1px solid var(--line); }
 .explorer-filters { margin: 0; padding: 0 0 16px; background: transparent; border: 0; border-bottom: 1px solid var(--line); }
 .results-toolbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; color: var(--muted); }
@@ -633,6 +659,7 @@ th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: le
 .record-card[data-source="Agreement"] { border-top: 3px solid var(--atomic-dark); }
 .record-card[data-source="Presidential statement"] { border-top: 3px solid var(--amber); }
 .record-card[data-source="Official data"] { border-top: 3px solid var(--teal); }
+.record-card[data-source="State FOIA"] { border-top: 3px solid var(--violet); }
 .record-card .record-meta { color: var(--muted); font-size: 10px; font-weight: 700; text-transform: uppercase; }
 .record-card .record-summary { font-size: 13px; }
 .record-card .card-actions { margin-top: auto; }
@@ -693,7 +720,8 @@ th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: le
   .agreement-grid,
   .statement-grid,
   .record-grid,
-  .pathway-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pathway-grid,
+  .foia-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .method-grid,
   .source-register { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -735,8 +763,13 @@ th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: le
   .statement-grid,
   .record-grid,
   .pathway-grid,
+  .foia-grid,
   .method-grid,
   .source-register { grid-template-columns: 1fr; }
+  .foia-shell { padding: 18px; }
+  .foia-toolbar { flex-direction: column; align-items: stretch; }
+  .foia-toolbar .button-link { width: 100%; justify-content: center; }
+  .foia-note { grid-template-columns: 1fr; gap: 7px; }
   .archive-shell { padding: 18px; }
   .archive-controls { flex-direction: column; align-items: stretch; }
   .archive-controls .button-link { width: 100%; justify-content: center; }
@@ -796,5 +829,6 @@ th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: le
   .scope-strip,
   .record-card,
   .agreement-card,
-  .statement-card { break-inside: avoid; }
+  .statement-card,
+  .foia-card { break-inside: avoid; }
 }

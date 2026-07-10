@@ -4,7 +4,7 @@
   const data = window.NUCLEAR_ARMS_DATA || {
     meta: {}, lanes: [], milestones: [], lenses: [], eras: [], turningPoints: [],
     agreements: [], statements: [], frusDocuments: [], officialRecords: [],
-    pathways: [], naraQueries: [], stockpileSeries: [], dataNotes: [], methods: [], sources: []
+    foiaDocuments: [], pathways: [], naraQueries: [], stockpileSeries: [], dataNotes: [], methods: [], sources: []
   };
 
   const $ = (id) => document.getElementById(id);
@@ -24,6 +24,7 @@
     Agreement: "agreement",
     "Presidential statement": "statement",
     "Official data": "data",
+    "State FOIA": "foia",
     NARA: "nara"
   };
 
@@ -34,6 +35,7 @@
     ...asArray(data.frusDocuments).map((record) => ({ ...record, sourceType: "FRUS" })),
     ...asArray(data.agreements).map((record) => ({ ...record, sourceType: "Agreement" })),
     ...asArray(data.statements).map((record) => ({ ...record, sourceType: "Presidential statement" })),
+    ...asArray(data.foiaDocuments).map((record) => ({ ...record, sourceType: "State FOIA" })),
     ...asArray(data.officialRecords).map((record) => ({ ...record, sourceType: "Official data" }))
   ].sort((a, b) => text(a.date).localeCompare(text(b.date)) || text(a.title).localeCompare(text(b.title)));
 
@@ -59,6 +61,7 @@
   const agreementState = { type: "", status: "", theme: "" };
   let activeEra = data.meta?.defaultEra || data.eras?.[0]?.id || "";
   let activePresident = "";
+  let activeFoiaEra = "";
   let naraStatusVersion = 0;
 
   function sourceBadge(sourceType) {
@@ -84,6 +87,7 @@
       record.title, record.shortTitle, record.summary, record.significance, record.sourceType,
       record.publisher, record.series, record.citation, record.administration, record.president,
       record.occasion, record.location, record.instrumentType, record.status, record.side,
+      record.caseNumber, record.documentNumber, record.documentFrom, record.documentTo,
       record.themes, record.systems, record.actors, record.parties, record.verification,
       record.limits, eraById.get(record.eraId)?.label
     ].flat().join(" "));
@@ -104,7 +108,8 @@
     const themes = asArray(record.themes).slice(0, compact ? 2 : 4);
     const externalLabel = record.sourceType === "FRUS" ? "Read in FRUS" :
       record.sourceType === "Agreement" ? "Open official text" :
-        record.sourceType === "Presidential statement" ? "Read official statement" : "Open official data";
+        record.sourceType === "Presidential statement" ? "Read official statement" :
+          record.sourceType === "State FOIA" ? "Open FOIA release" : "Open official data";
     return `<article class="record-card" data-source="${escapeHtml(record.sourceType)}">
       <div class="record-meta">${escapeHtml(displayDate(record))} · ${escapeHtml(record.publisher || record.sourceType)}</div>
       <div class="badge-row">${sourceBadge(record.sourceType)}${editorialBadge()}</div>
@@ -169,6 +174,10 @@
       ["Period", era?.label],
       ["Administration", record.administration || record.president],
       ["Parties / actors", asArray(record.parties || record.actors).join("; ")],
+      ["FOIA case", record.caseNumber],
+      ["FOIA document", record.documentNumber],
+      ["Sent from", record.documentFrom],
+      ["Sent to", record.documentTo],
       ["Instrument status", record.status],
       ["Verification", record.verification]
     ].filter(([, value]) => value);
@@ -181,7 +190,7 @@
       ${detailPairs.length ? `<dl>${detailPairs.map(([term, value]) => `<div><dt>${escapeHtml(term)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>` : ""}
       <div class="badge-row">${asArray(record.themes).map((theme) => `<span class="badge">${escapeHtml(titleCase(theme))}</span>`).join("")}</div>
       ${record.caveat ? `<p class="dialog-citation"><strong>Use note:</strong> ${escapeHtml(record.caveat)}</p>` : ""}
-      <div class="card-actions"><a class="button-link" href="${escapeHtml(record.url)}" target="_blank" rel="noopener">Open official source ↗</a></div>
+      <div class="card-actions"><a class="button-link" href="${escapeHtml(record.url)}" target="_blank" rel="noopener">Open official source ↗</a>${record.relatedUrl ? `<a href="${escapeHtml(record.relatedUrl)}" target="_blank" rel="noopener">Search related FOIA releases ↗</a>` : ""}</div>
     </article>`;
     if (typeof dialog.showModal === "function") dialog.showModal();
     else dialog.setAttribute("open", "");
@@ -221,9 +230,9 @@
   function renderMetrics() {
     const metrics = [
       [data.frusDocuments.length, "Curated FRUS documents"],
+      [data.foiaDocuments.length, "State FOIA releases"],
       [data.agreements.length, "Instruments & initiatives"],
       [data.statements.length, "Presidential statements"],
-      [data.eras.length, "Historical periods"],
       [unique(records.flatMap((record) => asArray(record.themes))).length, "Research themes"],
       [data.stockpileSeries.length ? `${data.stockpileSeries[0].year}–${data.stockpileSeries.at(-1).year}` : "1945–1992", "Official U.S. stockpile series"]
     ];
@@ -480,6 +489,55 @@
       }).join("")}</ul>
       <button class="text-button" type="button" data-pathway-era="${escapeHtml(pathway.eraId || "")}">Open curated documents →</button>
     </article>`).join("");
+  }
+
+  function foiaReference(record) {
+    const documentReference = record.documentNumber
+      ? text(record.documentNumber).startsWith("Legacy file")
+        ? text(record.documentNumber)
+        : `Document ${record.documentNumber}`
+      : "";
+    return [
+      record.caseNumber ? `Case ${record.caseNumber}` : "",
+      documentReference
+    ].filter(Boolean).join(" · ") || "Legacy FOIA Reading Room file";
+  }
+
+  function foiaCard(record) {
+    return `<article class="foia-card">
+      <div class="record-kicker">${sourceBadge("State FOIA")} <span>${escapeHtml(displayDate(record))}</span></div>
+      <h3>${escapeHtml(record.shortTitle || record.title)}</h3>
+      <p>${escapeHtml(record.summary)}</p>
+      <p class="foia-reference">${escapeHtml(foiaReference(record))}</p>
+      <div class="card-actions">
+        <button type="button" data-record-open="${escapeHtml(record.id)}">Why this document matters</button>
+        <a href="${escapeHtml(record.url)}" target="_blank" rel="noopener">Open released PDF ↗</a>
+      </div>
+    </article>`;
+  }
+
+  function renderFoia() {
+    const documents = asArray(data.foiaDocuments);
+    const eraIds = unique(documents.map((record) => record.eraId));
+    const tabs = ["", ...eraIds];
+    $("foiaTabs").innerHTML = tabs.map((eraId) => {
+      const label = eraId ? eraById.get(eraId)?.label || eraId : "All milestones";
+      return `<button class="foia-tab" type="button" data-foia-era="${escapeHtml(eraId)}" aria-pressed="${String(activeFoiaEra === eraId)}">${escapeHtml(label)}</button>`;
+    }).join("");
+    const found = documents.filter((record) => !activeFoiaEra || record.eraId === activeFoiaEra);
+    $("foiaCount").textContent = `${found.length} curated release${found.length === 1 ? "" : "s"}`;
+    $("foiaGrid").innerHTML = found.map((record) => foiaCard(record)).join("");
+  }
+
+  function initFoia() {
+    if (!asArray(data.foiaDocuments).length) return;
+    renderFoia();
+    $("foiaTabs")?.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-foia-era]");
+      if (!button) return;
+      activeFoiaEra = button.dataset.foiaEra;
+      renderFoia();
+    });
   }
 
   function naraValue(value) {
@@ -763,6 +821,7 @@
     initAgreements();
     initStatements();
     renderPathways();
+    initFoia();
     initNara();
     initRecords();
     renderMethod();

@@ -12,20 +12,22 @@ The interface architecture is adapted from the [Critical Minerals Records Stage 
 - connects a curated event ledger to individual FRUS documents and complete FRUS volumes;
 - distinguishes treaties, executive agreements, political commitments, and reciprocal unilateral initiatives;
 - pairs internal diplomatic records with official public statements by U.S. Presidents;
+- adds 18 milestone releases from the [Department of State FOIA Reading Room](https://foia.state.gov/), with case and document identifiers retained;
 - visualizes the declassified official U.S. stockpile series without manufacturing a comparable Soviet series;
 - runs 17 bounded, on-demand searches against live National Archives Catalog metadata;
 - exposes source status, editorial summaries, uncertainty, and limitations in the interface.
 
-The launch dataset contains 41 FRUS documents, 14 agreements and initiatives, 13 presidential statements, and 3 official data records. It is a curated research set, not a claim of exhaustive coverage.
+The curated dataset contains 41 FRUS documents, 18 State FOIA releases, 14 agreements and initiatives, 13 presidential statements, and 3 official data records. It is a research set, not a claim of exhaustive coverage.
 
 ## Source hierarchy
 
 1. FRUS documents and volumes published by the Department of State's Office of the Historian.
-2. Official agreement texts and treaty records published by U.S. government institutions.
-3. Official presidential statements from the Public Papers or presidential libraries.
-4. Declassified or published U.S. government quantitative data.
-5. Live, unreviewed NARA Catalog metadata used only for archival discovery.
-6. Clearly labeled editorial metadata that connects the layers above.
+2. Curated declassified releases from the Department of State FOIA Reading Room.
+3. Official agreement texts and treaty records published by U.S. government institutions.
+4. Official presidential statements from the Public Papers or presidential libraries.
+5. Declassified or published U.S. government quantitative data.
+6. Live, unreviewed NARA Catalog metadata used only for archival discovery.
+7. Clearly labeled editorial metadata that connects the layers above.
 
 See [METHODOLOGY.md](METHODOLOGY.md) for the full source and caveat policy.
 
