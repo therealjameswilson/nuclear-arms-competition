@@ -1,12 +1,27 @@
 # Method and source policy
 
-This portal is a curated documentary guide to the nuclear arms competition between the United States and the Soviet Union from 1945 through 1992. It is not a complete document index, a bilateral arsenal database, or an official product of the U.S. Department of State.
+This portal combines a curated documentary guide with a comprehensive index of the relevant documents in selected published FRUS volumes on the nuclear arms competition between the United States and the Soviet Union from 1945 through 1992. It is not an index of every FRUS volume, a bilateral arsenal database, or an official product of the U.S. Department of State.
 
 ## Documentary spine
 
 *Foreign Relations of the United States* (FRUS) supplies the chronological and interpretive spine. The launch set selects documents that illuminate major U.S. policy decisions, diplomatic exchanges, strategic assessments, crises, negotiations, and implementation problems. Each document card links to the official Office of the Historian transcription and its surrounding volume.
 
 FRUS is authoritative for the documentary record it publishes, but it is selective and U.S.-centered. Soviet positions appear through diplomatic exchanges, translations, intelligence assessments, and other records held by the U.S. government; they are not a substitute for a balanced U.S.-Soviet archival corpus.
+
+## FRUS volume index policy
+
+The audited volume library is a source-discovery layer, not an enlargement of the 41-document editorial spine. On July 11, 2026, the project reviewed 6,395 numbered entries in 21 published National Security Affairs, National Security Policy, nuclear arms-control, SALT I, SALT II, and START I volumes and indexed 4,541 relevant official document pages.
+
+- The 13 mixed National Security Affairs and National Security Policy volumes were screened document by document. Their 2,006 inclusions are fixed in `data/frus-relevance-scope.json`, with reviewed and included counts for every volume.
+- Dedicated nuclear arms-control volumes are included complete when the entire compilation is substantively in scope. SALT II and both START I volumes therefore retain every numbered entry, including separately numbered appendix facsimiles.
+- SALT I includes 342 of 343 entries. Document 294 is excluded because it is an incidental press-coordination message centered on the space agreement and contains no substantive strategic-arms policy.
+- The 1977–1980 Arms Control and Nonproliferation volume includes the ASAT, comprehensive-test-ban, peaceful-nuclear-explosions, nonproliferation, safeguards, nuclear-fuel-cycle, Latin American nonproliferation, and United Nations disarmament chapters. Chemical/biological-only and conventional-arms-transfer chapters are excluded.
+- Official titles, chapter headings, dates, citations, and links come from the Office of the Historian's TEI files. Index cards do not receive generated document-level interpretations and are labeled “Official volume index,” not “Editorial summary.”
+- Display dates preserve the first official document dateline when present. Undated documents remain labeled “undated”; the hidden sort date falls back to the TEI document or volume boundary and must not be cited as a historical date.
+- The generated index is reproducible with `npm run build:frus-index` and is pinned to official `HistoryAtState/frus` commit `23c6cc0cbe5e65ba8d87e4f994fe66a52c40f5e6`.
+- Announced volumes with landing pages but no numbered documents in the official TEI source are disclosed as gaps rather than represented as complete.
+
+The index establishes coverage and direct access; it does not claim that every included document has equal historical importance. The curated pathways remain the guide to turning points and causal interpretation.
 
 ## Supporting official layers
 

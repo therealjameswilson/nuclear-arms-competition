@@ -10,10 +10,89 @@ const fail = (message) => {
 
 const context = { window: {} };
 vm.createContext(context);
+vm.runInContext(read("data/frus-volume-index.js"), context, { filename: "data/frus-volume-index.js" });
 vm.runInContext(read("data/site-data.js"), context, { filename: "data/site-data.js" });
 const data = context.window.NUCLEAR_ARMS_DATA;
+const frusIndex = context.window.NUCLEAR_ARMS_FRUS_VOLUME_INDEX;
+const frusScope = JSON.parse(read("data/frus-relevance-scope.json"));
 
 if (!data || typeof data !== "object") fail("site data did not initialize");
+if (!frusIndex || typeof frusIndex !== "object") fail("FRUS volume index did not initialize");
+if (frusScope?.totals?.volumesAudited !== 13 || frusScope?.totals?.documentsReviewed !== 3721 || frusScope?.totals?.documentsIncluded !== 2006) fail("FRUS National Security Policy relevance manifest has unexpected audit totals");
+const scopedDocumentIds = new Set();
+for (const volume of frusScope?.volumes || []) {
+  if (volume.documentIds?.length !== volume.includedCount) fail(`${volume.volumeId} relevance manifest count does not match its document IDs`);
+  for (const documentId of volume.documentIds || []) {
+    const scopedId = `${volume.volumeId}/${documentId}`;
+    if (scopedDocumentIds.has(scopedId)) fail(`duplicate FRUS relevance manifest entry ${scopedId}`);
+    scopedDocumentIds.add(scopedId);
+  }
+}
+if (scopedDocumentIds.size !== 2006) fail("FRUS relevance manifest must contain 2,006 unique volume/document pairs");
+
+const expectedFrusVolumes = new Map([
+  ["frus1949v01", 163],
+  ["frus1950v01", 98],
+  ["frus1951v01", 162],
+  ["frus1952-54v02p1", 63],
+  ["frus1952-54v02p2", 265],
+  ["frus1955-57v19", 78],
+  ["frus1955-57v20", 317],
+  ["frus1958-60v03", 213],
+  ["frus1961-63v07", 375],
+  ["frus1961-63v08", 91],
+  ["frus1964-68v10", 127],
+  ["frus1964-68v11", 302],
+  ["frus1969-76v32", 342],
+  ["frus1969-76v33", 252],
+  ["frus1969-76v34", 191],
+  ["frus1969-76v35", 101],
+  ["frus1977-80v04", 159],
+  ["frus1977-80v26", 363],
+  ["frus1981-88v11", 337],
+  ["frus1981-88v44p1", 295],
+  ["frus1989-92v31", 247]
+]);
+const indexedVolumeIds = new Set((frusIndex?.volumes || []).map((volume) => volume.id));
+const indexedDocumentIds = new Set();
+const indexedDocumentUrls = new Set();
+const indexedCountsByVolume = new Map();
+if (frusIndex?.meta?.documentCount !== 4541 || frusIndex?.documents?.length !== 4541) fail("FRUS volume index must contain the complete 4,541-document audited set");
+if (frusIndex?.meta?.reviewedDocumentCount !== 6395) fail("FRUS relevance audit must account for all 6,395 reviewed source-volume entries");
+if (frusIndex?.meta?.volumeCount !== expectedFrusVolumes.size || indexedVolumeIds.size !== expectedFrusVolumes.size) fail("FRUS volume index must contain exactly 21 published volumes");
+if (!/^[0-9a-f]{40}$/.test(frusIndex?.meta?.sourceCommit || "")) fail("FRUS volume index must identify its official TEI source commit");
+for (const [volumeId, expectedCount] of expectedFrusVolumes) {
+  const volume = (frusIndex?.volumes || []).find((item) => item.id === volumeId);
+  if (!volume) fail(`FRUS volume index is missing ${volumeId}`);
+  if (volume?.documentCount !== expectedCount) fail(`${volumeId} should contain ${expectedCount} numbered documents, found ${volume?.documentCount}`);
+  if (volume?.officialUrl !== `https://history.state.gov/historicaldocuments/${volumeId}`) fail(`${volumeId} has an invalid official landing page`);
+}
+for (const record of frusIndex?.documents || []) {
+  for (const field of ["id", "date", "title", "publisher", "url", "eraId", "volumeId", "documentId", "documentNumber", "citation", "coverage"]) {
+    if (!record[field]) fail(`${record.id || "unnamed indexed FRUS document"} is missing ${field}`);
+  }
+  if (!indexedVolumeIds.has(record.volumeId)) fail(`${record.id} references missing indexed volume ${record.volumeId}`);
+  if (record.url !== `https://history.state.gov/historicaldocuments/${record.volumeId}/${record.documentId}`) fail(`${record.id} has an invalid History.state.gov document URL`);
+  if (indexedDocumentIds.has(record.id)) fail(`duplicate indexed FRUS id ${record.id}`);
+  if (indexedDocumentUrls.has(record.url)) fail(`duplicate indexed FRUS URL ${record.url}`);
+  indexedDocumentIds.add(record.id);
+  indexedDocumentUrls.add(record.url);
+  indexedCountsByVolume.set(record.volumeId, (indexedCountsByVolume.get(record.volumeId) || 0) + 1);
+  if (record.date < "1945-01-01" || record.date > "1992-12-31") fail(`${record.id} has an out-of-scope index date ${record.date}`);
+  if (record.editorialStatus !== "official-volume-index") fail(`${record.id} must remain distinct from curated editorial summaries`);
+  if (record.sourceCommit !== frusIndex.meta.sourceCommit) fail(`${record.id} does not identify the index TEI snapshot`);
+}
+for (const [volumeId, expectedCount] of expectedFrusVolumes) {
+  if (indexedCountsByVolume.get(volumeId) !== expectedCount) fail(`${volumeId} contains ${indexedCountsByVolume.get(volumeId) || 0} indexed records, expected ${expectedCount}`);
+}
+if (indexedDocumentUrls.has("https://history.state.gov/historicaldocuments/frus1969-76v32/d294")) fail("incidental SALT I Document 294 should remain outside the relevant-document index");
+for (const commandAndControlId of ["d193", "d202", "d209"]) {
+  if (!indexedDocumentUrls.has(`https://history.state.gov/historicaldocuments/frus1977-80v04/${commandAndControlId}`)) fail(`National Security Policy command-and-control record ${commandAndControlId} is missing`);
+}
+for (const appendixId of ["appA", "appB", "appC", "appD", "appE", "appF", "appG"]) {
+  if (!indexedDocumentUrls.has(`https://history.state.gov/historicaldocuments/frus1981-88v11/${appendixId}`)) fail(`START I appendix ${appendixId} is missing`);
+}
+if (!indexedDocumentUrls.has("https://history.state.gov/historicaldocuments/frus1981-88v44p1/appendix")) fail("National Security Policy Appendix Document A is missing");
 
 const collections = [
   ["FRUS documents", data?.frusDocuments],
@@ -136,19 +215,21 @@ if (Math.max(...stockpile.map((item) => item.value)) !== 31255) fail("official s
 
 const html = read("records-stage.html");
 const requiredIds = [
-  "overview", "system", "periods", "turning-points", "agreements", "presidents",
+  "overview", "system", "periods", "turning-points", "agreements", "presidents", "frus-volume-index",
   "frus", "foia", "nara", "records", "method", "competitionLedger", "recordGrid", "recordDialog",
   "foiaTabs", "foiaCount", "foiaGrid", "statementSummary",
+  "frusIndexQuery", "frusIndexVolume", "frusIndexCollection", "frusIndexCount", "frusIndexGrid", "frusIndexLoadMore", "frusIndexClear", "frusIndexSourceNote", "frusUnavailable",
   "naraQuery", "runNaraQuery", "naraPlan", "naraStatus", "naraResults"
 ];
 for (const id of requiredIds) {
   if (!html.includes(`id="${id}"`)) fail(`records-stage.html is missing #${id}`);
 }
-for (const asset of ["assets/site.css", "assets/runtime-config.js", "assets/app.js", "data/site-data.js"]) {
+for (const asset of ["assets/site.css", "assets/runtime-config.js", "assets/app.js", "data/frus-volume-index.js", "data/site-data.js"]) {
   if (!html.includes(asset) || !fs.existsSync(new URL(asset, root))) fail(`missing referenced asset ${asset}`);
 }
 
 if (!process.exitCode) {
   console.log(`Validated ${records.length} records: ${data.frusDocuments.length} FRUS, ${data.foiaDocuments.length} State FOIA, ${data.agreements.length} agreements/initiatives, ${data.statements.length} presidential term references, ${data.officialRecords.length} official data records.`);
+  console.log(`Validated ${frusIndex.documents.length} official FRUS document links across ${frusIndex.volumes.length} audited published volumes at TEI snapshot ${frusIndex.meta.sourceCommit.slice(0, 8)}.`);
   console.log(`Validated ${milestones.size} milestones including ${milestoneTerms.size} presidential terms, ${eras.size} periods, ${data.pathways.length} FRUS pathways, ${naraIds.size} NARA query plans, and ${stockpile.length} annual stockpile values.`);
 }

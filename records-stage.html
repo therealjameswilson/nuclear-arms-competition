@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://therealjameswilson.github.io/nuclear-arms-competition/records-stage.html">
   <link rel="canonical" href="https://therealjameswilson.github.io/nuclear-arms-competition/records-stage.html">
   <title>The U.S.–Soviet Nuclear Arms Competition, 1945–1992</title>
-  <link rel="stylesheet" href="assets/site.css?v=1.3.0">
+  <link rel="stylesheet" href="assets/site.css?v=1.4.0-2">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -201,10 +201,37 @@
     <section class="frus-band" id="frus" aria-labelledby="frus-title">
       <div class="section">
         <div class="section-heading light-heading">
-          <div><p class="eyebrow">Foreign Relations of the United States</p><h2 id="frus-title">Move through the documentary spine</h2></div>
-          <p>The pathways connect curated documents to the volumes that contain the wider policy record. FRUS is authoritative for U.S. foreign-policy documentation, but it is selective and U.S.-centered.</p>
+          <div><p class="eyebrow">Foreign Relations of the United States</p><h2 id="frus-title">Move through the documentary spine—and the audited volume record</h2></div>
+          <p>The curated pathways preserve the interpretive spine. The volume library below separately indexes the full relevant set from 21 published National Security Affairs/Policy and nuclear-arms-control volumes. <a class="frus-index-jump" href="#frus-volume-index">Jump to the 4,541-document index ↓</a></p>
         </div>
         <div class="pathway-grid" id="pathwayGrid"></div>
+        <div class="frus-index-shell" id="frus-volume-index">
+          <div class="frus-index-heading">
+            <div>
+              <p class="eyebrow">Audited published-volume index</p>
+              <h3>Search 4,541 official FRUS documents</h3>
+              <p>SALT I, SALT II, both START I volumes, the published National Security Policy compilations, and the broader nuclear-arms-control record are indexed through an explicit, reproducible coverage audit.</p>
+            </div>
+            <a class="button-link inverse" href="https://github.com/HistoryAtState/frus" target="_blank" rel="noopener">Official FRUS TEI source ↗</a>
+          </div>
+          <div class="frus-index-toolbar">
+            <div class="control grow"><label for="frusIndexQuery">Search official titles, compilations, and themes</label><input id="frusIndexQuery" type="search" placeholder="e.g., MIRV, verification, test ban, SDI"></div>
+            <div class="control"><label for="frusIndexVolume">Volume</label><select id="frusIndexVolume"></select></div>
+            <div class="control"><label for="frusIndexCollection">Volume family</label><select id="frusIndexCollection"></select></div>
+            <button class="quiet-button inverse-control" id="frusIndexClear" type="button">Clear</button>
+          </div>
+          <div class="frus-index-results">
+            <strong id="frusIndexCount" aria-live="polite"></strong>
+            <p id="frusIndexSourceNote"></p>
+          </div>
+          <div class="frus-index-grid" id="frusIndexGrid"></div>
+          <button class="button-link inverse button-reset load-more" id="frusIndexLoadMore" type="button">Show 24 more documents</button>
+          <details class="frus-unavailable">
+            <summary>Published-volume gaps on History.state.gov</summary>
+            <p>These announced volumes have landing pages but no numbered documents in the official TEI source, so the site does not pretend to index them.</p>
+            <ul id="frusUnavailable"></ul>
+          </details>
+        </div>
       </div>
     </section>
 
@@ -307,8 +334,9 @@
     <div id="dialogContent"></div>
   </dialog>
 
-  <script src="assets/runtime-config.js?v=1.3.0"></script>
-  <script src="data/site-data.js?v=1.3.0"></script>
-  <script src="assets/app.js?v=1.3.0"></script>
+  <script src="assets/runtime-config.js?v=1.4.0"></script>
+  <script src="data/frus-volume-index.js?v=1.4.0"></script>
+  <script src="data/site-data.js?v=1.4.0"></script>
+  <script src="assets/app.js?v=1.4.0-2"></script>
 </body>
 </html>

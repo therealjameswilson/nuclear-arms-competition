@@ -2478,7 +2478,11 @@ window.NUCLEAR_ARMS_DATA = {
   methods: [
     {
       title: "FRUS is the spine",
-      summary: "Curated FRUS documents organize the internal and diplomatic story. The site links to the full official document and identifies the volume and document number."
+      summary: "Forty-one curated FRUS documents organize the internal and diplomatic story; a separate 4,541-document volume index provides comprehensive discovery without treating every entry as equally significant."
+    },
+    {
+      title: "Index and interpretation stay separate",
+      summary: "Official FRUS titles, dates, chapter headings, and links are indexed directly from a pinned Office of the Historian TEI snapshot. Only the curated spine receives document-level editorial summaries."
     },
     {
       title: "Source layers stay separate",
@@ -2499,7 +2503,7 @@ window.NUCLEAR_ARMS_DATA = {
       id: "frus",
       layer: "FRUS",
       label: "Foreign Relations of the United States",
-      useNote: "Selected, edited, and annotated official documentary record of major U.S. foreign-policy decisions and diplomatic activity.",
+      useNote: "Selected, edited, and annotated official documentary record of major U.S. foreign-policy decisions and diplomatic activity. The site indexes audited volume metadata from the Office of the Historian’s official TEI repository.",
       url: "https://history.state.gov/historicaldocuments"
     },
     {

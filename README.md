@@ -9,7 +9,7 @@ The interface architecture is adapted from the [Critical Minerals Records Stage 
 ## What the site does
 
 - traces seven phases of the competition from the atomic monopoly through the post-Soviet Lisbon Protocol;
-- connects a curated event ledger to individual FRUS documents and complete FRUS volumes;
+- connects a 41-document curated event ledger to a separate index of 4,541 relevant official documents drawn from 21 National Security Affairs/Policy and nuclear-arms-control volumes;
 - distinguishes treaties, executive agreements, political commitments, and reciprocal unilateral initiatives;
 - pairs internal diplomatic records with exactly one official public reference for each of the 14 presidential terms served from Truman through George H. W. Bush;
 - adds 18 milestone releases from the [Department of State FOIA Reading Room](https://foia.state.gov/), with case and document identifiers retained;
@@ -17,7 +17,7 @@ The interface architecture is adapted from the [Critical Minerals Records Stage 
 - runs 17 bounded, on-demand searches against live National Archives Catalog metadata;
 - exposes source status, editorial summaries, uncertainty, and limitations in the interface.
 
-The curated dataset contains 41 FRUS documents, 18 State FOIA releases, 14 agreements and initiatives, 14 presidential term references, and 3 official data records. It is a research set, not a claim of exhaustive coverage.
+The curated dataset contains 41 FRUS documents, 18 State FOIA releases, 14 agreements and initiatives, 14 presidential term references, and 3 official data records. A separate audited FRUS library indexes 4,541 relevant documents after reviewing 6,395 numbered entries across 21 published volumes. The distinction keeps complete source discovery separate from editorial selection.
 
 ## Source hierarchy
 
@@ -50,6 +50,8 @@ Then open `http://localhost:4173/records-stage.html`.
 
 Use `npm run check:links` for a live network check of every external official-source URL. The report is written to `link-report.json` and is excluded from version control.
 
+Use `npm run build:frus-index` to rebuild `data/frus-volume-index.js` from the pinned commit in the official [HistoryAtState/frus](https://github.com/HistoryAtState/frus) TEI repository. The checked-in relevance manifest preserves the document-level National Security Policy audit; dedicated SALT, START, and arms-control compilations use the coverage rules documented in `METHODOLOGY.md`.
+
 Use `npm run check:nara` for one bounded live gateway query. It verifies the server-side key path, normalized response shape, numeric NAIDs, and required no-store policy without writing the response to disk.
 
 ## Project structure
@@ -60,6 +62,9 @@ assets/site.css          Responsive visual system
 assets/app.js            Search, filters, timeline, dialogs, and URL state
 assets/runtime-config.js Public URL for the secret-bearing NARA gateway
 data/site-data.js        Curated records and editorial metadata
+data/frus-volume-index.js Generated official FRUS volume-document index
+data/frus-relevance-scope.json Audited National Security Policy inclusion manifest
+scripts/build-frus-volume-index.py Reproducible official-TEI index builder
 scripts/validate.mjs     Structural and referential-integrity checks
 scripts/link-check.mjs   Optional official-source URL check
 scripts/nara-smoke.mjs   Optional bounded live NARA gateway check
