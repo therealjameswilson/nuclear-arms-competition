@@ -6,6 +6,9 @@
     agreements: [], statements: [], frusDocuments: [], officialRecords: [],
     foiaDocuments: [], pathways: [], naraQueries: [], stockpileSeries: [], dataNotes: [], methods: [], sources: []
   };
+  const frusVolumeIndex = window.NUCLEAR_ARMS_FRUS_VOLUME_INDEX || {
+    meta: {}, volumes: [], unavailableVolumes: [], documents: []
+  };
 
   const $ = (id) => document.getElementById(id);
   const text = (value) => String(value == null ? "" : value);
@@ -38,8 +41,9 @@
     ...asArray(data.foiaDocuments).map((record) => ({ ...record, sourceType: "State FOIA" })),
     ...asArray(data.officialRecords).map((record) => ({ ...record, sourceType: "Official data" }))
   ].sort((a, b) => text(a.date).localeCompare(text(b.date)) || text(a.title).localeCompare(text(b.title)));
+  const frusIndexDocuments = asArray(frusVolumeIndex.documents).map((record) => ({ ...record, sourceType: "FRUS" }));
 
-  const recordById = new Map(records.map((record) => [record.id, record]));
+  const recordById = new Map([...records, ...frusIndexDocuments].map((record) => [record.id, record]));
   const milestoneById = new Map(asArray(data.milestones).map((milestone) => [milestone.id, milestone]));
   const statementByTermId = new Map(asArray(data.statements).map((statement) => [statement.termId, statement]));
 
@@ -60,6 +64,7 @@
   };
 
   const agreementState = { type: "", status: "", theme: "" };
+  const frusIndexState = { query: "", volumeId: "", collection: "", limit: 24 };
   let activeEra = data.meta?.defaultEra || data.eras?.[0]?.id || "";
   let activePresident = "";
   let activeFoiaEra = "";
@@ -69,8 +74,10 @@
     return `<span class="badge ${sourceClasses[sourceType] || ""}">${escapeHtml(sourceType)}</span>`;
   }
 
-  function editorialBadge() {
-    return '<span class="badge editorial">Editorial summary</span>';
+  function editorialBadge(record = {}) {
+    return record.editorialStatus === "official-volume-index"
+      ? '<span class="badge index">Official volume index</span>'
+      : '<span class="badge editorial">Editorial summary</span>';
   }
 
   function optionMarkup(values, label, selected = "", formatter = titleCase) {
@@ -88,6 +95,7 @@
       record.title, record.shortTitle, record.summary, record.significance, record.sourceType,
       record.publisher, record.series, record.citation, record.administration, record.president,
       record.occasion, record.location, record.termLabel, record.instrumentType, record.status, record.side,
+      record.chapter, record.volumeId, record.collection,
       record.caseNumber, record.documentNumber, record.documentFrom, record.documentTo,
       record.themes, record.systems, record.actors, record.parties, record.verification,
       record.limits, eraById.get(record.eraId)?.label
@@ -113,7 +121,7 @@
           record.sourceType === "State FOIA" ? "Open FOIA release" : "Open official data";
     return `<article class="record-card" data-source="${escapeHtml(record.sourceType)}">
       <div class="record-meta">${escapeHtml(displayDate(record))} · ${escapeHtml(record.publisher || record.sourceType)}</div>
-      <div class="badge-row">${sourceBadge(record.sourceType)}${editorialBadge()}</div>
+      <div class="badge-row">${sourceBadge(record.sourceType)}${editorialBadge(record)}</div>
       <h3>${escapeHtml(record.shortTitle || record.title)}</h3>
       <p class="record-summary">${escapeHtml(record.summary || "Open the official record for full context.")}</p>
       <div class="badge-row">${themes.map((theme) => `<span class="badge">${escapeHtml(titleCase(theme))}</span>`).join("")}</div>
@@ -175,17 +183,21 @@
       ["Publisher", record.publisher],
       ["Period", era?.label],
       ["Administration", record.administration || record.president],
+      ["FRUS volume", record.series],
+      ["Compilation", record.chapter],
+      ["Coverage", record.coverage],
       ["Presidential term", record.termLabel],
       ["Parties / actors", asArray(record.parties || record.actors).join("; ")],
       ["FOIA case", record.caseNumber],
-      ["FOIA document", record.documentNumber],
+      ["FOIA document", record.sourceType === "State FOIA" ? record.documentNumber : ""],
       ["Sent from", record.documentFrom],
       ["Sent to", record.documentTo],
+      ["FRUS document", record.sourceType === "FRUS" ? record.documentNumber : ""],
       ["Instrument status", record.status],
       ["Verification", record.verification]
     ].filter(([, value]) => value);
     $("dialogContent").innerHTML = `<article class="dialog-body">
-      <div class="badge-row">${sourceBadge(record.sourceType)}${editorialBadge()}</div>
+      <div class="badge-row">${sourceBadge(record.sourceType)}${editorialBadge(record)}</div>
       <h2 id="dialogTitle">${escapeHtml(record.title)}</h2>
       <p class="dialog-date">${escapeHtml(displayDate(record))}${record.citation ? ` · ${escapeHtml(record.citation)}` : ""}</p>
       <p class="dialog-summary">${escapeHtml(record.summary)}</p>
@@ -232,7 +244,7 @@
 
   function renderMetrics() {
     const metrics = [
-      [data.frusDocuments.length, "Curated FRUS documents"],
+      [formatNumber(frusIndexDocuments.length), `FRUS documents indexed · ${data.frusDocuments.length} curated notes`],
       [data.foiaDocuments.length, "State FOIA releases"],
       [data.agreements.length, "Instruments & initiatives"],
       [data.statements.length, "Presidential term references"],
@@ -503,6 +515,80 @@
       }).join("")}</ul>
       <button class="text-button" type="button" data-pathway-era="${escapeHtml(pathway.eraId || "")}">Open curated documents →</button>
     </article>`).join("");
+  }
+
+  function frusIndexCard(record) {
+    return `<article class="frus-index-card">
+      <div class="record-kicker">${sourceBadge("FRUS")} <span>${escapeHtml(record.citation)}</span></div>
+      <span class="frus-index-date">${escapeHtml(displayDate(record))}</span>
+      <h3 title="${escapeHtml(record.title)}">${escapeHtml(record.title)}</h3>
+      <p class="frus-index-chapter">${escapeHtml(record.chapter || record.series)}</p>
+      <div class="badge-row">${asArray(record.themes).slice(0, 4).map((theme) => `<span class="badge">${escapeHtml(titleCase(theme))}</span>`).join("")}</div>
+      <div class="card-actions">
+        <button type="button" data-record-open="${escapeHtml(record.id)}">Index details</button>
+        <a href="${escapeHtml(record.url)}" target="_blank" rel="noopener">Read in FRUS ↗</a>
+      </div>
+    </article>`;
+  }
+
+  function frusIndexMatches(record) {
+    const tokens = normalize(frusIndexState.query).split(/\s+/).filter(Boolean);
+    const haystack = normalize([
+      record.title, record.chapter, record.citation, record.administration,
+      record.collection, record.volumeId, record.themes
+    ].flat().join(" "));
+    return tokens.every((token) => haystack.includes(token)) &&
+      (!frusIndexState.volumeId || record.volumeId === frusIndexState.volumeId) &&
+      (!frusIndexState.collection || record.collection === frusIndexState.collection);
+  }
+
+  function renderFrusIndex() {
+    const found = frusIndexDocuments.filter(frusIndexMatches);
+    const volumeCount = unique(found.map((record) => record.volumeId)).length;
+    $("frusIndexCount").textContent = `${formatNumber(found.length)} official document${found.length === 1 ? "" : "s"} · ${volumeCount} published volume${volumeCount === 1 ? "" : "s"}`;
+    $("frusIndexGrid").innerHTML = found.slice(0, frusIndexState.limit).map(frusIndexCard).join("") || '<p class="frus-index-empty">No indexed FRUS documents match these filters.</p>';
+    $("frusIndexLoadMore").classList.toggle("is-hidden", found.length <= frusIndexState.limit);
+  }
+
+  function initFrusIndex() {
+    if (!frusIndexDocuments.length) return;
+    const volumes = asArray(frusVolumeIndex.volumes);
+    $("frusIndexVolume").innerHTML = `<option value="">All ${volumes.length} published volumes</option>` + volumes.map((volume) =>
+      `<option value="${escapeHtml(volume.id)}">${escapeHtml(volume.volumeTitle)} (${formatNumber(volume.documentCount)})</option>`
+    ).join("");
+    const collections = unique(volumes.map((volume) => volume.collection));
+    $("frusIndexCollection").innerHTML = optionMarkup(collections, "All volume families", "", (value) => value);
+    $("frusIndexSourceNote").innerHTML = `Snapshot ${escapeHtml(frusVolumeIndex.meta.snapshotDate)} · official TEI commit <a href="${escapeHtml(frusVolumeIndex.meta.sourceRepository)}/commit/${escapeHtml(frusVolumeIndex.meta.sourceCommit)}" target="_blank" rel="noopener"><code>${escapeHtml(text(frusVolumeIndex.meta.sourceCommit).slice(0, 8))}</code> ↗</a> · document titles and dates are official metadata, not generated summaries.`;
+    $("frusUnavailable").innerHTML = asArray(frusVolumeIndex.unavailableVolumes).map((volume) =>
+      `<li><a href="${escapeHtml(volume.officialUrl)}" target="_blank" rel="noopener">${escapeHtml(volume.title)} ↗</a><span>${escapeHtml(volume.note)}</span></li>`
+    ).join("");
+    $("frusIndexQuery")?.addEventListener("input", (event) => {
+      frusIndexState.query = event.target.value;
+      frusIndexState.limit = 24;
+      renderFrusIndex();
+    });
+    $("frusIndexVolume")?.addEventListener("change", (event) => {
+      frusIndexState.volumeId = event.target.value;
+      frusIndexState.limit = 24;
+      renderFrusIndex();
+    });
+    $("frusIndexCollection")?.addEventListener("change", (event) => {
+      frusIndexState.collection = event.target.value;
+      frusIndexState.limit = 24;
+      renderFrusIndex();
+    });
+    $("frusIndexClear")?.addEventListener("click", () => {
+      Object.assign(frusIndexState, { query: "", volumeId: "", collection: "", limit: 24 });
+      $("frusIndexQuery").value = "";
+      $("frusIndexVolume").value = "";
+      $("frusIndexCollection").value = "";
+      renderFrusIndex();
+    });
+    $("frusIndexLoadMore")?.addEventListener("click", () => {
+      frusIndexState.limit += 24;
+      renderFrusIndex();
+    });
+    renderFrusIndex();
   }
 
   function foiaReference(record) {
@@ -835,6 +921,7 @@
     initAgreements();
     initStatements();
     renderPathways();
+    initFrusIndex();
     initFoia();
     initNara();
     initRecords();

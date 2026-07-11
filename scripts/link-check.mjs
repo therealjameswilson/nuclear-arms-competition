@@ -4,11 +4,16 @@ import vm from "node:vm";
 const root = new URL("../", import.meta.url);
 const context = { window: {} };
 vm.createContext(context);
+vm.runInContext(fs.readFileSync(new URL("data/frus-volume-index.js", root), "utf8"), context);
 vm.runInContext(fs.readFileSync(new URL("data/site-data.js", root), "utf8"), context);
 const data = context.window.NUCLEAR_ARMS_DATA;
+const frusIndex = context.window.NUCLEAR_ARMS_FRUS_VOLUME_INDEX;
 const records = [...data.frusDocuments, ...data.foiaDocuments, ...data.agreements, ...data.statements, ...data.officialRecords];
 const urls = [...new Set([
   ...records.map((record) => record.url),
+  ...frusIndex.documents.map((record) => record.url),
+  ...frusIndex.volumes.map((volume) => volume.officialUrl),
+  ...frusIndex.unavailableVolumes.map((volume) => volume.officialUrl),
   ...data.foiaDocuments.map((record) => record.relatedUrl),
   ...data.pathways.flatMap((pathway) => pathway.volumeLinks),
   ...data.sources.map((source) => source.url)
